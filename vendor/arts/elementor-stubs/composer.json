@@ -26,12 +26,11 @@
   "require": {
     "php": ">=8.0",
     "php-stubs/woocommerce-stubs": "^10.5 || ^11.0",
-    "php-stubs/wordpress-stubs": "^6.9",
-    "php-stubs/wp-cli-stubs": "^2.12"
+    "php-stubs/wordpress-stubs": "^6.9 || ^7.0",
+    "php-stubs/wp-cli-stubs": "^2.12.0.1"
   },
   "require-dev": {
-    "captainhook/captainhook": "^5.27",
-    "ergebnis/composer-normalize": "^2.48",
+    "captainhook/captainhook": "^5.29.3",
     "php-stubs/generator": "^0.8 || ^0.9",
     "phpstan/phpstan": "^2.0",
     "phpunit/phpunit": "^9.5",
@@ -42,8 +41,7 @@
   "minimum-stability": "stable",
   "config": {
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true,
-      "ergebnis/composer-normalize": true
+      "dealerdirect/phpcodesniffer-composer-installer": true
     },
     "optimize-autoloader": true,
     "platform": {
@@ -53,14 +51,13 @@
   },
   "scripts": {
     "post-install-cmd": [
-      "vendor/bin/captainhook install -f -s"
+      "vendor/bin/captainhook install -f"
     ],
     "post-update-cmd": [
-      "vendor/bin/captainhook install -f -s"
+      "vendor/bin/captainhook install -f"
     ],
     "changelog": "git-cliff --output CHANGELOG.md",
     "generate": "php generate.php",
-    "normalize": "composer-normalize",
     "test": [
       "@test:phpunit",
       "@test:phpstan",

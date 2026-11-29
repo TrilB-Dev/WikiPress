@@ -33,9 +33,13 @@ const entries = {
     './src/Assets/js/bootstrap.js',
     './src/Assets/scss/bootstrap.scss',
   ],
-   'admin.ui': [
+  'admin.ui': [
     './src/Assets/js/admin.ui.js',
     './src/Assets/scss/admin.ui.scss'
+  ],
+  'admin.datatables': [
+    './src/Assets/js/admin.datatables.js',
+    './src/Assets/scss/admin.datatables.scss'
   ],
   'admin.dashboard': './src/Assets/js/admin.dashboard.js',
   'admin.page': './src/Assets/js/admin.page.js',
@@ -45,7 +49,7 @@ const entries = {
   'admin.wpmedia': './src/Assets/js/admin.wpmedia.js',
   'admin.wiki': './src/Assets/js/admin.wiki.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
-    
+
   'wpoverride': './src/Assets/scss/wpoverride.scss'
 };
 
@@ -157,7 +161,7 @@ module.exports = [
         {
           from: 'node_modules/@trilbdev/bootstrap-select-country-data/dist/css/bs-country-data.min.css',
           to: 'src/Assets/dist/css/bs-country-data.min.css',
-        },
+        }
       ]),
     ],
   },
