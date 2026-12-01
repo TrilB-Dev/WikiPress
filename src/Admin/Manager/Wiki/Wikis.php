@@ -90,7 +90,7 @@ class Wikis extends WikiManager {
 			<?php if ($_GET["tab"] === "wikis"): ?>
 				<div class="card shadow-sm border-0 mb-4">
 					<div class="card-body p-1">
-						<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+						<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-4">
 							<div>
 								<h2 class="h2 mb-1">
 									<?php esc_html_e("Wiki Manager", "wikipress"); ?>
@@ -182,7 +182,7 @@ class Wikis extends WikiManager {
 			<?php elseif ($_GET["tab"] === "wiki-pages"): ?>
 				<div class="card shadow-sm border-0 mb-4">
 					<div class="card-body p-1">
-						<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+						<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-4">
 							<div>
 								<h2 class="h2 mb-1">
 									<?php echo esc_html__("Wiki Pages", "wikipress"); ?>:
@@ -241,17 +241,17 @@ class Wikis extends WikiManager {
         ?>
 		<div class="row g-4 p-3">
 			<?php foreach ($wikis as $wiki): ?>
-				<?php
-    $author = get_userdata($wiki->post_author);
-    $author->user_avatar_url = get_avatar_url($wiki->post_author, ["size" => 64]);
-    $wiki->logo_url = get_post_meta($wiki->ID, "_wikipress_logo_url", true);
-    $wiki->page_count =
-        $wiki instanceof \WP_Post
-            ? PostHelper::count_pages($wiki->ID, "wikipress_wiki_page", "any", "_wikipress_wiki_id")
-            : 0;
-    $wiki->creation_date = $wiki instanceof \WP_Post ? get_the_date("", $wiki) : "";
-    $wiki->update_date = $wiki instanceof \WP_Post ? get_the_modified_date("", $wiki) : "";
-    ?>
+				<?php //prettier-ignore
+					$author = get_userdata($wiki->post_author);
+					$author->user_avatar_url = get_avatar_url($wiki->post_author, ["size" => 64]);
+					$wiki->logo_url = get_post_meta($wiki->ID, "_wikipress_logo_url", true);
+					$wiki->page_count =
+						$wiki instanceof \WP_Post
+							? PostHelper::count_pages($wiki->ID, "wikipress_wiki_page", "any", "_wikipress_wiki_id")
+							: 0;
+					$wiki->creation_date = $wiki instanceof \WP_Post ? get_the_date("", $wiki) : "";
+					$wiki->update_date = $wiki instanceof \WP_Post ? get_the_modified_date("", $wiki) : "";
+					?>
 				<div class="col-12 col-md-6 col-xl-4">
                     <article class="card wikipress-wiki-card text-start shadow-sm h-100 w-100">
                         <div class="card-header d-flex align-items-center justify-content-between gap-2">
@@ -268,9 +268,10 @@ class Wikis extends WikiManager {
                             <?php if ($wiki->logo_url): ?>
                                 <img src="<?php echo esc_url(
                                     $wiki->logo_url,
-                                ); ?>" class="wikipress-wiki-image rounded mx-auto d-block mb-3" alt="<?php echo esc_attr(
-    get_the_title($wiki),
-); ?>" />
+									); ?>" class="wikipress-wiki-image rounded mx-auto d-block mb-3" alt="<?php echo esc_attr(
+										get_the_title($wiki),
+									); ?>" 
+								/>
                             <?php else: ?>
                                 <div class="wikipress-wiki-image wikipress-wiki-image-placeholder rounded mx-auto d-flex align-items-center justify-content-center mb-3" aria-hidden="true">
                                     <span class="dashicons dashicons-book-alt"></span>
@@ -317,35 +318,48 @@ class Wikis extends WikiManager {
                             </div>
                         </div>
                         <div class="card-footer d-flex flex-wrap gap-2">
-                            <?php echo FormFieldHelper::button(__("Settings", "wikipress"), [
-                                "type" => "button",
-                                "class" => "btn btn-outline-secondary btn-sm",
-                                "data-bs-toggle" => "modal",
-                                "data-bs-target" => "#wikipress-wiki-modal-" . absint($wiki->ID),
-                            ]); ?>
-                            <?php echo FormFieldHelper::button(__("Pages", "wikipress"), [
-                                "type" => "button",
-                                "class" => "btn btn-outline-primary btn-sm",
-                                "href" => admin_url(
-                                    "admin.php?page=wikipress&group=wiki-manager&tab=wiki-pages&wiki=" . $wiki->ID,
-                                ),
-                            ]); ?>
-							<?php echo FormFieldHelper::button(__("Delete", "wikipress"), [
-           "type" => "button",
-           "class" => "btn btn-outline-danger btn-sm ms-auto",
-           "data-bs-toggle" => "modal",
-           "data-bs-target" => "#wikipress-actions-modal",
-           "data-wikipress-action" => "delete-wiki",
-           "data-wiki-id" => absint($wiki->ID),
-           "data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki"),
-           "data-wiki-title" => get_the_title($wiki),
-           "data-wiki-pages-count" => PostHelper::count_pages(
-               $wiki->ID,
-               "wikipress_wiki_page",
-               "any",
-               "_wikipress_wiki_id",
-           ),
-       ]); ?>
+                            <?php //prettier-ignore
+								echo FormFieldHelper::button(
+									__("Settings", "wikipress"), 
+									[
+										"type" => "button",
+										"class" => "btn btn-outline-secondary btn-sm",
+										"data-bs-toggle" => "modal",
+										"data-bs-target" => "#wikipress-wiki-modal-" . absint($wiki->ID),
+									]
+								); 
+							?>
+                            <?php //prettier-ignore
+								echo FormFieldHelper::button(
+									__("Pages", "wikipress"), 
+									[
+										"type" => "button",
+										"class" => "btn btn-outline-primary btn-sm",
+										"href" => admin_url(
+											"admin.php?page=wikipress&group=wiki-manager&tab=wiki-pages&wiki=" . $wiki->ID,
+										),
+									]
+								); 
+							?>
+							<?php echo FormFieldHelper::button(
+								__("Delete", "wikipress"), 
+								[
+									"type" => "button",
+									"class" => "btn btn-outline-danger btn-sm ms-auto",
+									"data-bs-toggle" => "modal",
+									"data-bs-target" => "#wikipress-actions-modal",
+									"data-wikipress-action" => "delete-wiki",
+									"data-wiki-id" => absint($wiki->ID),
+									"data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki"),
+									"data-wiki-title" => get_the_title($wiki),
+									"data-wiki-pages-count" => PostHelper::count_pages(
+										$wiki->ID,
+										"wikipress_wiki_page",
+										"any",
+										"_wikipress_wiki_id",
+									),
+								]
+							); ?>
                         </div>
                     </article>
                     <?php $this->render_wiki_modal($wiki, "wikipress-wiki-modal-" . absint($wiki->ID)); ?>
