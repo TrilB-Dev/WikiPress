@@ -173,6 +173,7 @@ class Wikis extends WikiManager {
        // Render wiki settings content here
        // Render wiki settings content here
        // Render wiki settings content here
+       // Render wiki settings content here
 
        elseif ($_GET["tab"] === "wiki-pages"): ?>
 				<div class="card shadow-sm border-0 mb-4">
@@ -201,8 +202,7 @@ class Wikis extends WikiManager {
            ),
        ]); ?>
 						</div>
-					</div>
-				</div>
+					
 				<?php
     $wiki_pages = [];
     if ($wiki_id > 0) {
