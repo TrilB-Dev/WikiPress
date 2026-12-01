@@ -117,7 +117,7 @@ class Wikis extends WikiManager {
 				</div>
 				<?php endif; ?>
 				<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-					<h3 class="h5 mb-0"><?php esc_html_e("Wikis", "wikipress"); ?></h3>
+					<h3 class="h5 mb-0"></h3>
 					<div class="btn-group" role="group" aria-label="<?php esc_attr_e("Wiki view toggle", "wikipress"); ?>">
 						<a
 							href="<?php echo esc_url(admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=cards")); ?>"
