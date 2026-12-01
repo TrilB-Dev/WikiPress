@@ -4,30 +4,28 @@
      * Rebuilt around the supplied WikiPress logo
      * ======================================================= */
 
-    --wikipress-blue: #2171b5;        /* Main WikiPress / WordPress blue */
-    --wikipress-light-blue: #4b9bd3;  /* Hover, highlight, lighter accent */
-    --wikipress-deep-blue: #15558a;   /* Active states / strong headings */
+    --wikipress-blue: #2171b5; /* Main WikiPress / WordPress blue */
+    --wikipress-light-blue: #4b9bd3; /* Hover, highlight, lighter accent */
+    --wikipress-deep-blue: #15558a; /* Active states / strong headings */
 
-    --wikipress-logo-grey: #74777c;   /* "Wiki" wordmark grey */
-    --wikipress-light-grey: #b9c0c5;  /* Globe / secondary graphic grey */
-    --wikipress-slate: #394651;       /* Magnifier handle / dark UI accent */
-
+    --wikipress-logo-grey: #74777c; /* "Wiki" wordmark grey */
+    --wikipress-light-grey: #b9c0c5; /* Globe / secondary graphic grey */
+    --wikipress-slate: #394651; /* Magnifier handle / dark UI accent */
 
     /* =========================================================
      * Light theme surfaces
      * ======================================================= */
 
-    --wikipress-ink: #172f43;         /* Main dark/navy anchor */
-    --wikipress-navy: #173b59;        /* Deep branded panel/sidebar */
-    --wikipress-paper: #eef6fa;       /* Cool page background */
-    --wikipress-card: #ffffff;        /* Cards and controls */
-    --wikipress-line: #d7e4ec;        /* Borders and dividers */
-    --wikipress-header: #e5f1f7;      /* Header / toolbar background */
+    --wikipress-ink: #172f43; /* Main dark/navy anchor */
+    --wikipress-navy: #173b59; /* Deep branded panel/sidebar */
+    --wikipress-paper: #eef6fa; /* Cool page background */
+    --wikipress-card: #ffffff; /* Cards and controls */
+    --wikipress-line: #a5b1b8; /* Borders and dividers */
+    --wikipress-header: #e5f1f7; /* Header / toolbar background */
 
     --wikipress-surface-blue: #f3f8fb;
     --wikipress-surface-hover: #e7f2f8;
     --wikipress-surface-active: #d9ebf5;
-
 
     /* =========================================================
      * Semantic colours
@@ -37,7 +35,6 @@
     --wikipress-warning: #d99a00;
     --wikipress-danger: #cf3c32;
     --wikipress-info: #2171b5;
-
 
     /* =========================================================
      * Typography & interaction
@@ -50,7 +47,6 @@
     --wikipress-link-hover: #15558a;
     --wikipress-focus-ring: #4b9bd3;
 
-
     /* =========================================================
      * Dark theme
      * ======================================================= */
@@ -58,11 +54,10 @@
     --wikipress-dark-bg: #111a22;
     --wikipress-dark-card: #182630;
     --wikipress-dark-surface: #20323e;
-    --wikipress-dark-line: #344b5a;
+    --wikipress-dark-line: #324654;
 
     --wikipress-dark-text: #e4edf2;
     --wikipress-dark-text-muted: #9fadb6;
-
 
     /* =========================================================
      * Bootstrap mapping
@@ -94,7 +89,6 @@
     --bs-dark: var(--wikipress-ink);
     --bs-dark-rgb: 23, 47, 67;
 
-
     /* Body */
 
     --bs-body-color: var(--wikipress-text);
@@ -103,12 +97,10 @@
     --bs-body-bg: var(--wikipress-paper);
     --bs-body-bg-rgb: 238, 246, 250;
 
-
     /* Emphasis */
 
     --bs-emphasis-color: var(--wikipress-ink);
     --bs-emphasis-color-rgb: 23, 47, 67;
-
 
     /* Secondary text */
 
@@ -118,7 +110,6 @@
     --bs-tertiary-color: var(--wikipress-text-muted);
     --bs-tertiary-color-rgb: 111, 125, 135;
 
-
     /* Surfaces */
 
     --bs-secondary-bg: var(--wikipress-card);
@@ -127,11 +118,9 @@
     --bs-tertiary-bg: var(--wikipress-header);
     --bs-tertiary-bg-rgb: 229, 241, 247;
 
-
     /* Headings */
 
     --bs-heading-color: var(--wikipress-ink);
-
 
     /* Links */
 
@@ -141,29 +130,23 @@
     --bs-link-hover-color: var(--wikipress-link-hover);
     --bs-link-hover-color-rgb: 21, 85, 138;
 
-
     /* Borders */
 
     --bs-border-color: var(--wikipress-line);
     --bs-border-width: 1px;
 
-    --bs-border-color-translucent:
-        rgba(215, 228, 236, 0.8);
-
+    --bs-border-color-translucent: rgba(215, 228, 236, 0.8);
 
     /* Focus */
 
-    --bs-focus-ring-color:
-        rgba(75, 155, 211, 0.28);
-
+    --bs-focus-ring-color: rgba(75, 155, 211, 0.28);
 
     /* =========================================================
      * Dark mode
      * ======================================================= */
 
-    &[data-bs-theme='dark'],
-    [data-bs-theme='dark'] & {
-
+    &[data-bs-theme="dark"],
+    [data-bs-theme="dark"] & {
         --bs-primary: var(--wikipress-light-blue);
         --bs-primary-rgb: 75, 155, 211;
 
@@ -198,10 +181,8 @@
 
         --bs-border-color: var(--wikipress-dark-line);
 
-        --bs-border-color-translucent:
-            rgba(52, 75, 90, 0.8);
+        --bs-border-color-translucent: rgba(52, 75, 90, 0.8);
 
-        --bs-focus-ring-color:
-            rgba(75, 155, 211, 0.38);
+        --bs-focus-ring-color: rgba(75, 155, 211, 0.38);
     }
 }
