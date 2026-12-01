@@ -112,27 +112,27 @@ class Wikis extends WikiManager {
 									],
 								]); ?>
 						</div>
+						<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+							<h3 class="h5 mb-0"></h3>
+							<div class="btn-group" role="group" aria-label="<?php esc_attr_e("Wiki view toggle", "wikipress"); ?>">
+								<a
+									href="<?php echo esc_url(admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=cards")); ?>"
+									class="btn btn-sm <?php echo "cards" === $view ? "btn-primary" : "btn-outline-secondary"; ?>"
+								>
+									<?php esc_html_e("Cards", "wikipress"); ?>
+								</a>
+								<a
+									href="<?php echo esc_url(admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table")); ?>"
+									class="btn btn-sm <?php echo "table" === $view ? "btn-primary" : "btn-outline-secondary"; ?>"
+								>
+									<?php esc_html_e("Table", "wikipress"); ?>
+								</a>
+							</div>
+						</div>
 						<?php if ("cards" === $view): ?>
 					</div>
 				</div>
 				<?php endif; ?>
-				<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-					<h3 class="h5 mb-0"></h3>
-					<div class="btn-group" role="group" aria-label="<?php esc_attr_e("Wiki view toggle", "wikipress"); ?>">
-						<a
-							href="<?php echo esc_url(admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=cards")); ?>"
-							class="btn btn-sm <?php echo "cards" === $view ? "btn-primary" : "btn-outline-secondary"; ?>"
-						>
-							<?php esc_html_e("Cards", "wikipress"); ?>
-						</a>
-						<a
-							href="<?php echo esc_url(admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table")); ?>"
-							class="btn btn-sm <?php echo "table" === $view ? "btn-primary" : "btn-outline-secondary"; ?>"
-						>
-							<?php esc_html_e("Table", "wikipress"); ?>
-						</a>
-					</div>
-				</div>
 				<?php if (empty($wikis)): ?>
 					<div class="col-12">
 						<div class="card border-0 shadow-sm">
