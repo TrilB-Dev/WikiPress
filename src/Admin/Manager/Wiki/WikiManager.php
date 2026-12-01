@@ -168,7 +168,7 @@ class WikiManager extends Manager {
                                     "type" => "button",
                                     "class" => "btn btn-outline-secondary btn-sm",
                                 ]) .
-                                FormFieldHelper::button(FAHelper::faicon("book-open-lines"), [
+                                FormFieldHelper::button(FAHelper::faicon("file-lines"), [
                                     "href" => admin_url(
                                         "admin.php?page=wikipress&group=wiki-manager&tab=wiki-pages&wiki=" .
                                             absint($wiki->ID),
