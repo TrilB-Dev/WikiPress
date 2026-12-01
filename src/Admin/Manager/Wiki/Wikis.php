@@ -105,7 +105,7 @@ class Wikis extends WikiManager {
            ],
        ]); ?>
 						</div>
-						<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+						<div class="d-flex align-items-center justify-content-end gap-3 mb-3">
 							<div class="btn-group" role="group" aria-label="<?php esc_attr_e("Wiki view toggle", "wikipress"); ?>">
 						<a href="<?php echo esc_url(
           admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=cards"),
@@ -166,6 +166,7 @@ class Wikis extends WikiManager {
 					</script>
 				<?php endif; ?>
 			<?php // Render wiki settings content here
+       // Render wiki settings content here
        // Render wiki settings content here
 
        elseif ($_GET["tab"] === "wiki-pages"): ?>
@@ -352,73 +353,21 @@ class Wikis extends WikiManager {
      * @since 1.0.0
      */
     private function render_wiki_table(array $wikis): void {
-        $rows = [];
-        foreach ($wikis as $wiki) {
-            $author = get_userdata($wiki->post_author);
-            $initial = strtoupper(substr(get_the_title($wiki), 0, 1));
-            $page_count = PostHelper::count_pages($wiki->ID, "wikipress_wiki_page", "any", "_wikipress_wiki_id");
-
-            $logo =
-                '<div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width:42px;height:42px;">' .
-                '<span class="fw-bold text-secondary">' .
-                esc_html($initial) .
-                "</span></div>";
-            $name =
-                '<div class="fw-semibold">' .
-                esc_html(get_the_title($wiki)) .
-                "</div>" .
-                '<div class="small text-secondary">' .
-                esc_html($wiki->post_name) .
-                "</div>";
-            $description = esc_html($wiki->post_excerpt ?: __("No description provided.", "wikipress"));
-            $author_name = esc_html($author ? $author->display_name : __("Unknown owner", "wikipress"));
-            $actions =
-                FormFieldHelper::button(FAHelper::faicon("pen-to-square"), [
-                    "href" => admin_url(
-                        "admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table&wiki_id=" . absint($wiki->ID),
-                    ),
-                    "type" => "button",
-                    "class" => "btn btn-outline-secondary btn-sm",
-                ]) .
-                FormFieldHelper::button(FAHelper::faicon("trash"), [
-                    "type" => "button",
-                    "class" => "btn btn-outline-danger btn-sm",
-                    "data-bs-toggle" => "modal",
-                    "data-bs-target" => "#wikipress-actions-modal",
-                    "data-wikipress-action" => "delete-wiki",
-                    "data-wiki-id" => absint($wiki->ID),
-                    "data-wiki-title" => get_the_title($wiki),
-                    "data-wiki-pages-count" => $page_count,
-                    "data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki"),
-                ]);
-
-            $rows[] = [
-                "logo" => $logo,
-                "name" => $name,
-                "author" => $author_name,
-                "pages" => (string) $page_count,
-                "actions" =>
-                    '<div class="btn-group" role="group" aria-label="' .
-                    esc_attr__("Wiki actions", "wikipress") .
-                    '">' .
-                    $actions .
-                    "</div>",
-            ];
-        }
-
+        $nonce = wp_create_nonce("wikipress_wikis_table");
+        $ajax_url = admin_url("admin-ajax.php?action=wikipress_wikis_table");
         echo '<div class="card shadow-sm border-0"><div class="card-body p-4">';
         echo DataTablesHelper::table(
             "wikipress-wikis-table",
             [
                 [
-                    "field" => "logo",
-                    "title" => __("Logo", "wikipress"),
-                    "width" => "80px",
+                    "field" => "checkbox",
+                    "title" => "",
+                    "className" => "text-center",
+                    "searchable" => false,
                     "orderable" => false,
-                    "escape" => false,
                 ],
-                ["field" => "name", "title" => __("Name", "wikipress"), "escape" => false],
-                ["field" => "author", "title" => __("Author", "wikipress"), "escape" => false],
+                ["field" => "name", "title" => __("Name", "wikipress")],
+                ["field" => "author", "title" => __("Author", "wikipress")],
                 ["field" => "pages", "title" => __("Pages", "wikipress"), "className" => "text-nowrap"],
                 [
                     "field" => "actions",
@@ -426,15 +375,24 @@ class Wikis extends WikiManager {
                     "className" => "text-end",
                     "orderable" => false,
                     "searchable" => false,
-                    "escape" => false,
                 ],
             ],
-            $rows,
+            [],
             [
+                "class" => "table align-middle mb-0",
+                "ajax" => DataTablesHelper::ajax(
+                    $ajax_url,
+                    ["nonce" => $nonce],
+                    "POST",
+                    "data",
+                ),
+                "serverSide" => true,
+                "processing" => true,
                 "responsive" => true,
                 "pageLength" => 25,
                 "lengthMenu" => [10, 25, 50, 100],
-                "stateSave" => true,
+                "order" => [[1, "asc"]],
+                "checkboxSelection" => true,
                 "attributes" => ["aria-label" => __("Wikis table", "wikipress")],
             ],
         );
@@ -449,63 +407,26 @@ class Wikis extends WikiManager {
      * @since 1.0.0
      */
     private function render_wiki_page_table(array $wiki_pages): void {
-        $rows = [];
-        foreach ($wiki_pages as $wiki_page) {
-            $author = get_userdata($wiki_page->post_author);
-            $published = get_the_date("", $wiki_page);
-            $modified = get_the_modified_date("", $wiki_page);
-            $date_type = $modified === $published ? __("Published", "wikipress") : __("Last Modified", "wikipress");
-            $date_value = $modified === $published ? $published : $modified;
-            $status = get_post_status($wiki_page);
-
-            $date = '<div class="small">' . esc_html($date_type) . "<br>" . esc_html($date_value) . "</div>";
-
-            $actions =
-                FormFieldHelper::button(FAHelper::faicon("pen-to-square"), [
-                    "href" => admin_url("post.php?action=edit&post=" . absint($wiki_page->ID)),
-                    "type" => "button",
-                    "class" => "btn btn-outline-secondary btn-sm",
-                ]) .
-                FormFieldHelper::button(FAHelper::faicon("trash"), [
-                    "type" => "button",
-                    "class" => "btn btn-outline-danger btn-sm",
-                    "data-bs-toggle" => "modal",
-                    "data-bs-target" => "#wikipress-actions-modal",
-                    "data-wikipress-action" => "delete-wiki-page",
-                    "data-wiki-id" => absint($wiki_page->post_parent),
-                    "data-wiki-page-id" => absint($wiki_page->ID),
-                    "data-wiki-page-title" => get_the_title($wiki_page),
-                    "data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki_page"),
-                ]);
-
-            $rows[] = [
-                "title" => '<div class="d-flex fw-semibold">' . esc_html(get_the_title($wiki_page)) . "</div>",
-                "author" =>
-                    '<div class="fw-semibold">' .
-                    esc_html($author ? $author->display_name : __("Unknown owner", "wikipress")) .
-                    "</div>",
-                "date" => $date,
-                "status" => esc_html($status),
-                "actions" =>
-                    '<div class="btn-group" role="group" aria-label="' .
-                    esc_attr__("Wiki actions", "wikipress") .
-                    '">' .
-                    $actions .
-                    "</div>",
-            ];
-        }
-
+        $wiki_id = absint($_GET["wiki_id"] ?? ($_GET["wiki"] ?? 0));
+        $nonce = wp_create_nonce("wikipress_wiki_pages_table");
+        $ajax_url = admin_url("admin-ajax.php?action=wikipress_wiki_pages_table");
         echo '<div class="card shadow-sm border-0"><div class="card-body p-4">';
         echo DataTablesHelper::table(
             "wikipress-wiki-pages-table",
             [
-                ["field" => "title", "title" => __("Title", "wikipress"), "escape" => false],
-                ["field" => "author", "title" => __("Author", "wikipress"), "escape" => false],
+                [
+                    "field" => "checkbox",
+                    "title" => "",
+                    "className" => "text-center",
+                    "searchable" => false,
+                    "orderable" => false,
+                ],
+                ["field" => "title", "title" => __("Title", "wikipress")],
+                ["field" => "author", "title" => __("Author", "wikipress")],
                 [
                     "field" => "date",
                     "title" => __("Date", "wikipress"),
                     "className" => "text-secondary",
-                    "escape" => false,
                 ],
                 ["field" => "status", "title" => __("Status", "wikipress")],
                 [
@@ -514,15 +435,27 @@ class Wikis extends WikiManager {
                     "className" => "text-end",
                     "orderable" => false,
                     "searchable" => false,
-                    "escape" => false,
                 ],
             ],
-            $rows,
+            [],
             [
+                "class" => "table align-middle mb-0",
+                "ajax" => DataTablesHelper::ajax(
+                    $ajax_url,
+                    [
+                        "nonce" => $nonce,
+                        "wiki_id" => $wiki_id,
+                    ],
+                    "POST",
+                    "data",
+                ),
+                "serverSide" => true,
+                "processing" => true,
                 "responsive" => true,
                 "pageLength" => 25,
                 "lengthMenu" => [10, 25, 50, 100],
-                "stateSave" => true,
+                "order" => [[1, "asc"]],
+                "checkboxSelection" => true,
                 "attributes" => ["aria-label" => __("Wiki pages table", "wikipress")],
             ],
         );

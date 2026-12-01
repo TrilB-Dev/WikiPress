@@ -17,6 +17,8 @@ use WikiPress\Includes\Functions\Helpers\SanitizationHelper;
 use WikiPress\Includes\Functions\Helpers\FormFieldHelper;
 use WikiPress\Includes\Functions\Helpers\AlertHelper;
 use WikiPress\Includes\Functions\Helpers\DataTablesHelper;
+use WikiPress\Includes\Functions\Helpers\PostHelper;
+use WikiPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 exit;
@@ -99,6 +101,170 @@ class WikiManager extends Manager {
      */
     public function register_actions(): void {
         $this->functions_wiki = $this->functions_wiki ?? new FunctionsWiki();
+
+        DataTablesHelper::register_ajax(
+            'wikipress_wikis_table',
+            function ( array $request ): array {
+                return DataTablesHelper::server_response(
+                    array(
+                        'source' => 'post',
+                        'post_type' => 'wikipress_wiki',
+                        'post_status' => 'any',
+                        'nonce_action' => 'wikipress_wikis_table',
+                        'nonce_name' => 'nonce',
+                        'capability' => 'wikipress_manager_wiki_view',
+                        'query_args' => array(
+                            'orderby' => 'title',
+                            'order' => 'ASC',
+                        ),
+                        'columns' => array(
+                            array( 'field' => 'checkbox', 'data' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
+                            array( 'field' => 'post_title', 'data' => 'name', 'title' => __( 'Name', 'wikipress' ) ),
+                            array( 'field' => 'post_author', 'data' => 'author', 'title' => __( 'Author', 'wikipress' ) ),
+                            array( 'field' => 'pages', 'data' => 'pages', 'title' => __( 'Pages', 'wikipress' ) ),
+                            array( 'field' => 'actions', 'data' => 'actions', 'title' => __( 'Actions', 'wikipress' ), 'searchable' => false, 'orderable' => false ),
+                        ),
+                        'row_callback' => static function ( array $row, \WP_Post $wiki ): array {
+                            $author = get_userdata( $wiki->post_author );
+                            $initial = strtoupper( substr( get_the_title( $wiki ), 0, 1 ) );
+                            $page_count = PostHelper::count_pages( $wiki->ID, 'wikipress_wiki_page', 'any', '_wikipress_wiki_id' );
+
+                            $row['checkbox'] = '<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="wiki_ids[]" value="' . esc_attr( (string) $wiki->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select wiki %s', 'wikipress' ), get_the_title( $wiki ) ) ) . '" />';
+                            $row['name'] = '<div class="fw-semibold">' . esc_html( get_the_title( $wiki ) ) . '</div><div class="small text-secondary">' . esc_html( $wiki->post_name ) . '</div>';
+                            $row['author'] = esc_html( $author ? $author->display_name : __( 'Unknown owner', 'wikipress' ) );
+                            $row['pages'] = (string) $page_count;
+                            $row['actions'] = '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Wiki actions', 'wikipress' ) . '">'
+                                . FormFieldHelper::button(
+                                    FAHelper::faicon( 'pen-to-square' ),
+                                    array(
+                                        'href' => admin_url( 'admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table&wiki_id=' . absint( $wiki->ID ) ),
+                                        'type' => 'button',
+                                        'class' => 'btn btn-outline-secondary btn-sm',
+                                    )
+                                )
+                                . FormFieldHelper::button(
+                                    FAHelper::faicon( 'trash' ),
+                                    array(
+                                        'type' => 'button',
+                                        'class' => 'btn btn-outline-danger btn-sm',
+                                        'data-bs-toggle' => 'modal',
+                                        'data-bs-target' => '#wikipress-actions-modal',
+                                        'data-wikipress-action' => 'delete-wiki',
+                                        'data-wiki-id' => absint( $wiki->ID ),
+                                        'data-wiki-title' => get_the_title( $wiki ),
+                                        'data-wiki-pages-count' => $page_count,
+                                        'data-wiki-nonce' => wp_create_nonce( 'wikipress_delete_wiki' ),
+                                    )
+                                )
+                                . '</div>';
+                            return $row;
+                        },
+                    ),
+                    $request
+                );
+            },
+            array(
+                'nonce_action' => 'wikipress_wikis_table',
+                'nonce_name' => 'nonce',
+                'nonce' => true,
+                'capability' => 'wikipress_manager_wiki_view',
+            )
+        );
+
+        DataTablesHelper::register_ajax(
+            'wikipress_wiki_pages_table',
+            function ( array $request ): array {
+                $wiki_id = absint( $request['wiki_id'] ?? 0 );
+                $query_args = array(
+                    'orderby' => 'title',
+                    'order' => 'ASC',
+                );
+                if ( $wiki_id > 0 ) {
+                    $query_args['post_parent'] = $wiki_id;
+                } else {
+                    return DataTablesHelper::server_response(
+                        array(
+                            'source' => 'post',
+                            'post_type' => 'wikipress_wiki_page',
+                            'post_status' => 'any',
+                            'nonce_action' => 'wikipress_wiki_pages_table',
+                            'nonce_name' => 'nonce',
+                            'capability' => 'wikipress_manager_wiki_page_view',
+                            'query_args' => array(
+                                'post__in' => array( 0 ),
+                            ),
+                            'columns' => array(),
+                        ),
+                        $request
+                    );
+                }
+
+                return DataTablesHelper::server_response(
+                    array(
+                        'source' => 'post',
+                        'post_type' => 'wikipress_wiki_page',
+                        'post_status' => 'any',
+                        'nonce_action' => 'wikipress_wiki_pages_table',
+                        'nonce_name' => 'nonce',
+                        'capability' => 'wikipress_manager_wiki_page_view',
+                        'query_args' => $query_args,
+                        'columns' => array(
+                            array( 'field' => 'checkbox', 'data' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
+                            array( 'field' => 'post_title', 'data' => 'title', 'title' => __( 'Title', 'wikipress' ) ),
+                            array( 'field' => 'post_author', 'data' => 'author', 'title' => __( 'Author', 'wikipress' ) ),
+                            array( 'field' => 'post_modified', 'data' => 'date', 'title' => __( 'Date', 'wikipress' ) ),
+                            array( 'field' => 'post_status', 'data' => 'status', 'title' => __( 'Status', 'wikipress' ) ),
+                            array( 'field' => 'actions', 'data' => 'actions', 'title' => __( 'Actions', 'wikipress' ), 'searchable' => false, 'orderable' => false ),
+                        ),
+                        'row_callback' => static function ( array $row, \WP_Post $wiki_page ): array {
+                            $author = get_userdata( $wiki_page->post_author );
+                            $published = get_the_date( '', $wiki_page );
+                            $modified = get_the_modified_date( '', $wiki_page );
+                            $date_type = $modified === $published ? __( 'Published', 'wikipress' ) : __( 'Last Modified', 'wikipress' );
+                            $date_value = $modified === $published ? $published : $modified;
+
+                            $row['checkbox'] = '<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="wiki_page_ids[]" value="' . esc_attr( (string) $wiki_page->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select wiki page %s', 'wikipress' ), get_the_title( $wiki_page ) ) ) . '" />';
+                            $row['title'] = '<div class="fw-semibold">' . esc_html( get_the_title( $wiki_page ) ) . '</div>';
+                            $row['author'] = esc_html( $author ? $author->display_name : __( 'Unknown owner', 'wikipress' ) );
+                            $row['date'] = '<div class="small">' . esc_html( $date_type ) . '<br>' . esc_html( $date_value ) . '</div>';
+                            $row['status'] = esc_html( ucfirst( $wiki_page->post_status ) );
+                            $row['actions'] = '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Wiki page actions', 'wikipress' ) . '">'
+                                . FormFieldHelper::button(
+                                    FAHelper::faicon( 'pen-to-square' ),
+                                    array(
+                                        'href' => admin_url( 'post.php?action=edit&post=' . absint( $wiki_page->ID ) ),
+                                        'type' => 'button',
+                                        'class' => 'btn btn-outline-secondary btn-sm',
+                                    )
+                                )
+                                . FormFieldHelper::button(
+                                    FAHelper::faicon( 'trash' ),
+                                    array(
+                                        'type' => 'button',
+                                        'class' => 'btn btn-outline-danger btn-sm',
+                                        'data-bs-toggle' => 'modal',
+                                        'data-bs-target' => '#wikipress-actions-modal',
+                                        'data-wikipress-action' => 'delete-wiki-page',
+                                        'data-wiki-id' => absint( $wiki_page->post_parent ),
+                                        'data-wiki-page-id' => absint( $wiki_page->ID ),
+                                        'data-wiki-page-title' => get_the_title( $wiki_page ),
+                                        'data-wiki-nonce' => wp_create_nonce( 'wikipress_delete_wiki_page' ),
+                                    )
+                                )
+                                . '</div>';
+                            return $row;
+                        },
+                    ),
+                    $request
+                );
+            },
+            array(
+                'nonce_action' => 'wikipress_wiki_pages_table',
+                'nonce_name' => 'nonce',
+                'nonce' => true,
+                'capability' => 'wikipress_manager_wiki_page_view',
+            )
+        );
 
         //add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
         add_action( 'admin_post_wikipress_save_wiki', array( $this->functions_wiki, 'save_wiki' ) );
