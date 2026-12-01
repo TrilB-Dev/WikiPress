@@ -117,10 +117,12 @@ class Wikis extends WikiManager {
       ); ?>" class="btn btn-sm <?php echo "table" === $view
     ? "btn-primary"
     : "btn-outline-secondary"; ?>"><?php esc_html_e("Table", "wikipress"); ?></a>
-					</div>
+							</div>
 						</div>
+					<?php if ("cards" === $view): ?>
 					</div>
 				</div>
+				<?php endif; ?>
 				<?php if (empty($wikis)): ?>
 					<div class="col-12">
 						<div class="card border-0 shadow-sm">
@@ -166,6 +168,9 @@ class Wikis extends WikiManager {
 					</script>
 				<?php endif; ?>
 			<?php // Render wiki settings content here
+       // Render wiki settings content here
+       // Render wiki settings content here
+       // Render wiki settings content here
        // Render wiki settings content here
        // Render wiki settings content here
 
@@ -355,7 +360,6 @@ class Wikis extends WikiManager {
     private function render_wiki_table(array $wikis): void {
         $nonce = wp_create_nonce("wikipress_wikis_table");
         $ajax_url = admin_url("admin-ajax.php?action=wikipress_wikis_table");
-        echo '<div class="card shadow-sm border-0"><div class="card-body p-4">';
         echo DataTablesHelper::table(
             "wikipress-wikis-table",
             [
@@ -380,12 +384,7 @@ class Wikis extends WikiManager {
             [],
             [
                 "class" => "table align-middle mb-0",
-                "ajax" => DataTablesHelper::ajax(
-                    $ajax_url,
-                    ["nonce" => $nonce],
-                    "POST",
-                    "data",
-                ),
+                "ajax" => DataTablesHelper::ajax($ajax_url, ["nonce" => $nonce], "POST", "data"),
                 "serverSide" => true,
                 "processing" => true,
                 "responsive" => true,
