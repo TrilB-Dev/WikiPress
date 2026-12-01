@@ -1,19 +1,19 @@
 /**
- * WikiPress FontAwesome Icon Picker Styles
+ * wikipress FontAwesome Icon Picker Styles
  *
- * @package WikiPress
+ * @package wikipress
  * @subpackage FontAwesome
  * @since 1.0.0
  */
 
 /* Icon Picker Container */
-.WikiPress-fa-picker-container {
+.wikipress-fa-picker-container {
     position: relative;
     display: inline-block;
 }
 
 /* Picker Button */
-.WikiPress-fa-picker-button {
+.wikipress-fa-picker-button {
     display: flex !important;
     align-items: center;
     gap: 8px;
@@ -21,7 +21,7 @@
     min-height: 36px;
 }
 
-.WikiPress-fa-picker-preview {
+.wikipress-fa-picker-preview {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -29,18 +29,18 @@
     height: 24px;
 }
 
-.WikiPress-fa-picker-preview:empty::before {
-    content: '📦';
+.wikipress-fa-picker-preview:empty::before {
+    content: "📦";
     font-size: 16px;
     opacity: 0.5;
 }
 
-.WikiPress-fa-picker-text {
+.wikipress-fa-picker-text {
     font-size: 14px;
 }
 
 /* Modal Overlay */
-.WikiPress-fa-picker-modal {
+.wikipress-fa-picker-modal {
     position: fixed;
     top: 0;
     left: 0;
@@ -52,7 +52,7 @@
     justify-content: center;
 }
 
-.WikiPress-fa-picker-overlay {
+.wikipress-fa-picker-overlay {
     position: absolute;
     top: 0;
     left: 0;
@@ -62,7 +62,7 @@
 }
 
 /* Modal Dialog */
-.WikiPress-fa-picker-dialog {
+.wikipress-fa-picker-dialog {
     position: relative;
     background: #fff;
     border-radius: 8px;
@@ -75,7 +75,7 @@
 }
 
 /* Modal Header */
-.WikiPress-fa-picker-header {
+.wikipress-fa-picker-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -83,14 +83,14 @@
     border-bottom: 1px solid #e1e1e1;
 }
 
-.WikiPress-fa-picker-header h3 {
+.wikipress-fa-picker-header h3 {
     margin: 0;
     font-size: 18px;
     font-weight: 600;
     color: #1d2327;
 }
 
-.WikiPress-fa-picker-close {
+.wikipress-fa-picker-close {
     background: none;
     border: none;
     font-size: 24px;
@@ -106,20 +106,20 @@
     transition: all 0.2s ease;
 }
 
-.WikiPress-fa-picker-close:hover {
+.wikipress-fa-picker-close:hover {
     background: #f0f0f1;
     color: #1d2327;
 }
 
 /* Search Section */
-.WikiPress-fa-picker-search {
+.wikipress-fa-picker-search {
     display: flex;
     gap: 12px;
     padding: 20px 24px;
     border-bottom: 1px solid #e1e1e1;
 }
 
-.WikiPress-fa-picker-search-input {
+.wikipress-fa-picker-search-input {
     flex: 1;
     padding: 8px 12px;
     border: 1px solid #8c8f94;
@@ -127,14 +127,14 @@
     font-size: 14px;
 }
 
-.WikiPress-fa-picker-search-input:focus {
+.wikipress-fa-picker-search-input:focus {
     outline: none;
     border-color: #007cba;
     box-shadow: 0 0 0 1px #007cba;
 }
 
-.WikiPress-fa-picker-pack-filter,
-.WikiPress-fa-picker-style-filter {
+.wikipress-fa-picker-pack-filter,
+.wikipress-fa-picker-style-filter {
     padding: 8px 12px;
     border: 1px solid #8c8f94;
     border-radius: 4px;
@@ -142,15 +142,15 @@
     width: 90px !important;
 }
 
-.WikiPress-fa-picker-pack-filter:focus,
-.WikiPress-fa-picker-style-filter:focus {
+.wikipress-fa-picker-pack-filter:focus,
+.wikipress-fa-picker-style-filter:focus {
     outline: none;
     border-color: #007cba;
     box-shadow: 0 0 0 1px #007cba;
 }
 
 /* Results Area */
-.WikiPress-fa-picker-results {
+.wikipress-fa-picker-results {
     flex: 1;
     overflow-y: auto;
     padding: 20px 24px;
@@ -158,9 +158,9 @@
     max-height: 400px;
 }
 
-.WikiPress-fa-picker-loading,
-.WikiPress-fa-picker-error,
-.WikiPress-fa-picker-no-results {
+.wikipress-fa-picker-loading,
+.wikipress-fa-picker-error,
+.wikipress-fa-picker-no-results {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -170,14 +170,14 @@
 }
 
 /* Icon Grid */
-.WikiPress-fa-picker-grid {
+.wikipress-fa-picker-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
     gap: 12px;
 }
 
 /* Icon Items */
-.WikiPress-fa-picker-icon-item {
+.wikipress-fa-picker-icon-item {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -189,30 +189,30 @@
     background: #f8f9fa;
 }
 
-.WikiPress-fa-picker-icon-item:hover {
+.wikipress-fa-picker-icon-item:hover {
     background: #fff;
     border-color: #007cba;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-.WikiPress-fa-picker-icon-item.selected {
+.wikipress-fa-picker-icon-item.selected {
     background: #fff;
     border-color: #007cba;
     box-shadow: 0 0 0 2px rgba(0, 124, 186, 0.2);
 }
 
-.WikiPress-fa-picker-icon-item i {
+.wikipress-fa-picker-icon-item i {
     font-size: 24px;
     margin-bottom: 8px;
     color: #1d2327;
 }
 
-.WikiPress-fa-picker-icon-item.selected i {
+.wikipress-fa-picker-icon-item.selected i {
     color: #007cba;
 }
 
-.WikiPress-fa-picker-icon-label {
+.wikipress-fa-picker-icon-label {
     font-size: 11px;
     text-align: center;
     color: #646970;
@@ -222,7 +222,7 @@
 }
 
 /* Pagination */
-.WikiPress-fa-picker-pagination {
+.wikipress-fa-picker-pagination {
     display: flex;
     justify-content: center;
     margin-top: 20px;
@@ -230,7 +230,7 @@
     border-top: 1px solid #e1e1e1;
 }
 
-.WikiPress-fa-picker-load-more {
+.wikipress-fa-picker-load-more {
     background: #007cba !important;
     color: #fff !important;
     border: none !important;
@@ -241,12 +241,12 @@
     transition: background-color 0.2s ease !important;
 }
 
-.WikiPress-fa-picker-load-more:hover {
+.wikipress-fa-picker-load-more:hover {
     background: #005a87 !important;
 }
 
 /* Modal Footer */
-.WikiPress-fa-picker-footer {
+.wikipress-fa-picker-footer {
     display: flex;
     justify-content: flex-end;
     gap: 12px;
@@ -255,7 +255,7 @@
     background: #f8f9fa;
 }
 
-.WikiPress-fa-picker-footer .button {
+.wikipress-fa-picker-footer .button {
     padding: 8px 16px !important;
     border-radius: 4px !important;
     font-size: 14px !important;
@@ -263,74 +263,80 @@
 
 /* Responsive Design */
 @media (max-width: 782px) {
-    .WikiPress-fa-picker-dialog {
+    .wikipress-fa-picker-dialog {
         width: 95vw;
         max-height: 95vh;
     }
 
-    .WikiPress-fa-picker-search {
+    .wikipress-fa-picker-search {
         flex-direction: column;
         gap: 8px;
     }
 
-    .WikiPress-fa-picker-pack-filter,
-    .WikiPress-fa-picker-style-filter {
+    .wikipress-fa-picker-pack-filter,
+    .wikipress-fa-picker-style-filter {
         min-width: auto;
         width: 100%;
     }
 
-    .WikiPress-fa-picker-grid {
+    .wikipress-fa-picker-grid {
         grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
         gap: 8px;
     }
 
-    .WikiPress-fa-picker-icon-item {
+    .wikipress-fa-picker-icon-item {
         padding: 8px 4px;
     }
 
-    .WikiPress-fa-picker-icon-item i {
+    .wikipress-fa-picker-icon-item i {
         font-size: 20px;
         margin-bottom: 4px;
     }
 
-    .WikiPress-fa-picker-icon-label {
+    .wikipress-fa-picker-icon-label {
         font-size: 10px;
     }
 }
 
 /* Loading Animation */
-@keyframes WikiPress-fa-spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+@keyframes wikipress-fa-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
-.WikiPress-fa-picker-loading::before {
-    content: '';
+.wikipress-fa-picker-loading::before {
+    content: "";
     display: inline-block;
     width: 20px;
     height: 20px;
     border: 2px solid #f3f4f5;
     border-top: 2px solid #007cba;
     border-radius: 50%;
-    animation: WikiPress-fa-spin 1s linear infinite;
+    animation: wikipress-fa-spin 1s linear infinite;
     margin-right: 8px;
 }
 
 /* Accessibility */
-.WikiPress-fa-picker-icon-item:focus {
+.wikipress-fa-picker-icon-item:focus {
     outline: 2px solid #007cba;
     outline-offset: 2px;
 }
 
-.WikiPress-fa-picker-close:focus,
-.WikiPress-fa-picker-search-input:focus,
-.WikiPress-fa-picker-pack-filter:focus,
-.WikiPress-fa-picker-style-filter:focus {
+.wikipress-fa-picker-close:focus,
+.wikipress-fa-picker-search-input:focus,
+.wikipress-fa-picker-pack-filter:focus,
+.wikipress-fa-picker-style-filter:focus {
     outline: 2px solid #007cba;
     outline-offset: 2px;
 }
 
 /* WordPress Admin Integration */
-.WikiPress-fa-picker-container .button {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+.wikipress-fa-picker-container .button {
+    font-family:
+        -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue",
+        sans-serif;
 }

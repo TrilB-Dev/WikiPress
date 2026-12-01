@@ -54,9 +54,9 @@ const entries = {
 };
 
 const fontAwesomeEntries = {
-  'admin.plugins.fontawesome.icon-picker': [
-    './src/Includes/Plugins/FontAwesome/Assets/js/admin.plugins.fontawesome.icon-picker.js',
-    './src/Includes/Plugins/FontAwesome/Assets/scss/admin.plugins.fontawesome.icon-picker.scss',
+  'fontawesome.icon-picker': [
+    './src/Includes/Plugins/FontAwesome/Assets/js/fontawesome.icon-picker.js',
+    './src/Includes/Plugins/FontAwesome/Assets/scss/fontawesome.icon-picker.scss',
   ],
   'admin.plugins.fontawesome': [
     './src/Includes/Plugins/FontAwesome/Assets/js/admin.plugins.fontawesome.js',
