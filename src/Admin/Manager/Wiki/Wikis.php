@@ -92,55 +92,71 @@ class Wikis extends WikiManager {
 					<div class="card-body p-1">
 						<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
 							<div>
-								<h2 class="h2 mb-1"><?php esc_html_e("Wiki Manager", "wikipress"); ?></h2>
-								<p class="text-secondary mb-0"><?php esc_html_e("Create and manage the individual wikis.", "wikipress"); ?></p>
+								<h2 class="h2 mb-1">
+									<?php esc_html_e("Wiki Manager", "wikipress"); ?>
+								</h2>
+								<p class="text-secondary mb-0">
+									<?php esc_html_e("Create and manage the individual wikis.", "wikipress"); ?>
+								</p>
 							</div>
-							<?php echo FormFieldHelper::button(FAHelper::faicon("plus") . " " . __("Create New Wiki", "wikipress"), [
-           "type" => "button",
-           "class" => "btn btn-primary btn-sm",
-           "raw" => true,
-           "attributes" => [
-               "data-bs-toggle" => "modal",
-               "data-bs-target" => "#wikipress-wiki-modal",
-           ],
-       ]); ?>
+							<?php // prettier-ignore
+							echo FormFieldHelper::button(
+								FAHelper::faicon("plus") . " " . __("Create New Wiki", "wikipress"), 
+								[
+									"type" => "button",
+									"class" => "btn btn-primary btn-sm",
+									"raw" => true,
+									"attributes" => [
+										"data-bs-toggle" => "modal",
+										"data-bs-target" => "#wikipress-wiki-modal",
+									],
+								]); ?>
 						</div>
-						<div class="d-flex align-items-center justify-content-end gap-3 mb-3">
-							<div class="btn-group" role="group" aria-label="<?php esc_attr_e("Wiki view toggle", "wikipress"); ?>">
-						<a href="<?php echo esc_url(
-          admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=cards"),
-      ); ?>" class="btn btn-sm <?php echo "cards" === $view
-    ? "btn-primary"
-    : "btn-outline-secondary"; ?>"><?php esc_html_e("Cards", "wikipress"); ?></a>
-						<a href="<?php echo esc_url(
-          admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table"),
-      ); ?>" class="btn btn-sm <?php echo "table" === $view
-    ? "btn-primary"
-    : "btn-outline-secondary"; ?>"><?php esc_html_e("Table", "wikipress"); ?></a>
-							</div>
-						</div>
-					<?php if ("cards" === $view): ?>
+						<?php if ("cards" === $view): ?>
 					</div>
 				</div>
 				<?php endif; ?>
+				<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+					<h3 class="h5 mb-0"><?php esc_html_e("Wikis", "wikipress"); ?></h3>
+					<div class="btn-group" role="group" aria-label="<?php esc_attr_e("Wiki view toggle", "wikipress"); ?>">
+						<a
+							href="<?php echo esc_url(admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=cards")); ?>"
+							class="btn btn-sm <?php echo "cards" === $view ? "btn-primary" : "btn-outline-secondary"; ?>"
+						>
+							<?php esc_html_e("Cards", "wikipress"); ?>
+						</a>
+						<a
+							href="<?php echo esc_url(admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table")); ?>"
+							class="btn btn-sm <?php echo "table" === $view ? "btn-primary" : "btn-outline-secondary"; ?>"
+						>
+							<?php esc_html_e("Table", "wikipress"); ?>
+						</a>
+					</div>
+				</div>
 				<?php if (empty($wikis)): ?>
 					<div class="col-12">
 						<div class="card border-0 shadow-sm">
 							<div class="card-body p-4">
-								<h2 class="h5"><?php esc_html_e("No Wikis created yet", "wikipress"); ?></h2>
-								<p class="text-secondary mb-3"><?php esc_html_e(
-            "Create your first Wiki to start organising your knowledge.",
-            "wikipress",
-        ); ?></p>
-								<?php echo FormFieldHelper::button(FAHelper::faicon("plus") . " " . __("Create New Wiki", "wikipress"), [
-            "type" => "button",
-            "class" => "btn btn-primary btn-sm",
-            "raw" => true,
-            "attributes" => [
-                "data-bs-toggle" => "modal",
-                "data-bs-target" => "#wikipress-wiki-modal",
-            ],
-        ]); ?>
+								<h2 class="h5">
+									<?php esc_html_e("No Wikis created yet", "wikipress"); ?>
+								</h2>
+								<p class="text-secondary mb-3">
+									<?php esc_html_e("Create your first Wiki to start organising your knowledge.", "wikipress"); ?>
+								</p>
+								<?php // prettier-ignore
+									echo FormFieldHelper::button(
+										FAHelper::faicon("plus") . " " . __("Create New Wiki", "wikipress"), 
+										[
+											"type" => "button",
+											"class" => "btn btn-primary btn-sm",
+											"raw" => true,
+											"attributes" => [
+												"data-bs-toggle" => "modal",
+												"data-bs-target" => "#wikipress-wiki-modal",
+											],
+										]
+									); 
+								?>
 							</div>
 						</div>
 					</div>
@@ -150,13 +166,9 @@ class Wikis extends WikiManager {
 					<?php elseif ("cards" === $view): ?>
 						<?php $this->render_wiki_cards($wikis); ?>
 					<?php endif; ?>
-
 				<?php endif; ?>
-
-
 				<?php $this->render_wiki_modal($wiki_id > 0 ? get_post($wiki_id) : null); ?>
 				<?php $this->render_actions_modal(); ?>
-
 				<?php if ($wiki_id > 0 && isset($_GET["wiki_id"])): ?>
 					<script>
 						window.addEventListener('load', function () {
@@ -167,15 +179,7 @@ class Wikis extends WikiManager {
 						});
 					</script>
 				<?php endif; ?>
-			<?php // Render wiki settings content here
-       // Render wiki settings content here
-       // Render wiki settings content here
-       // Render wiki settings content here
-       // Render wiki settings content here
-       // Render wiki settings content here
-       // Render wiki settings content here
-
-       elseif ($_GET["tab"] === "wiki-pages"): ?>
+			<?php elseif ($_GET["tab"] === "wiki-pages"): ?>
 				<div class="card shadow-sm border-0 mb-4">
 					<div class="card-body p-1">
 						<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
@@ -186,42 +190,42 @@ class Wikis extends WikiManager {
 								</h2>
 								<p class="text-secondary mb-0"><?php esc_html_e("Create and manage the individual wikis.", "wikipress"); ?></p>
 							</div>
-							<?php echo FormFieldHelper::button(FAHelper::faicon("plus") . " " . __("Create New Page", "wikipress"), [
-           "type" => "button",
-           "class" => "btn btn-primary btn-sm",
-           "raw" => true,
-           "href" => esc_url(
-               add_query_arg(
-                   [
-                       "action" => "wikipress_create_wiki_page",
-                       "wikipress_wiki_id" => absint($wiki_id),
-                       "wikipress_wiki_nonce" => wp_create_nonce("wikipress_create_wiki_page"),
-                   ],
-                   admin_url("admin-post.php"),
-               ),
-           ),
-       ]); ?>
+							<?php // prettier-ignore
+								echo FormFieldHelper::button(
+									FAHelper::faicon("plus") . " " . __("Create New Page", "wikipress"), 
+									[
+										"type" => "button",
+										"class" => "btn btn-primary btn-sm",
+										"raw" => true,
+										"href" => esc_url(
+											add_query_arg(
+												[
+													"action" => "wikipress_create_wiki_page",
+													"wikipress_wiki_id" => absint($wiki_id),
+													"wikipress_wiki_nonce" => wp_create_nonce("wikipress_create_wiki_page"),
+												],
+												admin_url("admin-post.php"),
+											),
+										),
+									]
+								); ?>
 						</div>
-					
-				<?php
-    $wiki_pages = [];
-    if ($wiki_id > 0) {
-        $wiki_pages = get_posts([
-            "post_type" => "wikipress_wiki_page",
-            "post_status" => "any",
-            "post_parent" => $wiki_id,
-            "posts_per_page" => -1,
-            "orderby" => "title",
-            "order" => "ASC",
-        ]);
-    }
-    $this->render_wiki_page_table($wiki_pages);
-    ?>
-				<?php $this->render_actions_modal(); ?>
-			<?php elseif ($_GET["tab"] === "wiki-settings"): ?>
-				<?php
-       // Render wiki settings content here
-       ?>
+						<?php // prettier-ignore
+							$wiki_pages = [];
+							if ($wiki_id > 0) {
+								$wiki_pages = get_posts([
+									"post_type" => "wikipress_wiki_page",
+									"post_status" => "any",
+									"post_parent" => $wiki_id,
+									"posts_per_page" => -1,
+									"orderby" => "title",
+									"order" => "ASC",
+								]);
+							}
+							$this->render_wiki_page_table($wiki_pages);
+						?>
+					</div>
+				</div>
 			<?php endif; ?>
 		</div>
 		<?php
@@ -409,7 +413,6 @@ class Wikis extends WikiManager {
         $wiki_id = absint($_GET["wiki_id"] ?? ($_GET["wiki"] ?? 0));
         $nonce = wp_create_nonce("wikipress_wiki_pages_table");
         $ajax_url = admin_url("admin-ajax.php?action=wikipress_wiki_pages_table");
-        echo '<div class="card shadow-sm border-0"><div class="card-body p-4">';
         echo DataTablesHelper::table(
             "wikipress-wiki-pages-table",
             [
