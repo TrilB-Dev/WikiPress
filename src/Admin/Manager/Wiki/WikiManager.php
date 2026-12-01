@@ -119,9 +119,21 @@ class WikiManager extends Manager {
                                 "searchable" => false,
                                 "orderable" => false,
                             ],
-                            ["field" => "post_title", "data" => "name", "title" => __("Name", "wikipress")],
-                            ["field" => "post_author", "data" => "author", "title" => __("Author", "wikipress")],
-                            ["field" => "pages", "data" => "pages", "title" => __("Pages", "wikipress")],
+                            [
+                                "field" => "post_title",
+                                "data" => "name",
+                                "title" => __("Name", "wikipress"),
+                            ],
+                            [
+                                "field" => "post_author",
+                                "data" => "author",
+                                "title" => __("Author", "wikipress"),
+                            ],
+                            [
+                                "field" => "pages",
+                                "data" => "pages",
+                                "title" => __("Pages", "wikipress"),
+                            ],
                             [
                                 "field" => "actions",
                                 "data" => "actions",
