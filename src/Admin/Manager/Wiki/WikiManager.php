@@ -16,6 +16,7 @@ use WikiPress\Includes\Functions\Admin\FunctionsWiki;
 use WikiPress\Includes\Functions\Helpers\SanitizationHelper;
 use WikiPress\Includes\Functions\Helpers\FormFieldHelper;
 use WikiPress\Includes\Functions\Helpers\AlertHelper;
+use WikiPress\Includes\Functions\Helpers\DataTablesHelper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 exit;
@@ -123,6 +124,7 @@ class WikiManager extends Manager {
             array( 'wikipress', 'wiki-manager' ),
             'wiki'
         );
+        DataTablesHelper::register_assets( $assets, 'group', 'wiki-manager' );
     }
     /**
      * Render the mod manager shell.
