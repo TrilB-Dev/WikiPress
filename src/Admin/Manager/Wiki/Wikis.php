@@ -388,9 +388,24 @@ class Wikis extends WikiManager {
                     "searchable" => false,
                     "orderable" => false,
                 ],
-                ["field" => "name", "title" => __("Name", "wikipress")],
-                ["field" => "author", "title" => __("Author", "wikipress")],
-                ["field" => "pages", "title" => __("Pages", "wikipress"), "className" => "text-nowrap"],
+                [
+					"field" => "name", 
+					"title" => __("Name", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				],
+                [
+					"field" => "author", 
+					"title" => __("Author", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				],
+                [
+					"field" => "pages", 
+					"title" => __("Pages", "wikipress"), 
+					"className" => "text-nowrap",
+					"orderable" => true,
+				],
                 [
                     "field" => "actions",
                     "title" => __("Actions", "wikipress"),
@@ -401,8 +416,15 @@ class Wikis extends WikiManager {
             ],
             [],
             [
-                "class" => "table align-middle mb-0",
-                "ajax" => DataTablesHelper::ajax($ajax_url, ["nonce" => $nonce], "POST", "data"),
+                "class" => "table table-hover align-middle mb-0",
+                "ajax" => DataTablesHelper::ajax(
+					$ajax_url, 
+					[
+						"nonce" => $nonce
+					], 
+					"POST", 
+					"data"
+				),
                 "serverSide" => true,
                 "processing" => true,
                 "responsive" => true,
@@ -437,14 +459,29 @@ class Wikis extends WikiManager {
                     "searchable" => false,
                     "orderable" => false,
                 ],
-                ["field" => "title", "title" => __("Title", "wikipress")],
-                ["field" => "author", "title" => __("Author", "wikipress")],
+                [
+					"field" => "title", 
+					"title" => __("Title", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				],
+                [
+					"field" => "author", 
+					"title" => __("Author", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				],
                 [
                     "field" => "date",
                     "title" => __("Date", "wikipress"),
                     "className" => "text-secondary",
                 ],
-                ["field" => "status", "title" => __("Status", "wikipress")],
+                [
+					"field" => "status", 
+					"title" => __("Status", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				],
                 [
                     "field" => "actions",
                     "title" => __("Actions", "wikipress"),
