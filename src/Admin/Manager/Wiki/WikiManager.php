@@ -123,16 +123,22 @@ class WikiManager extends Manager {
                                 "field" => "post_title",
                                 "data" => "name",
                                 "title" => __("Name", "wikipress"),
+                                "searchable" => true,
+                                "orderable" => true,
                             ],
                             [
                                 "field" => "post_author",
                                 "data" => "author",
                                 "title" => __("Author", "wikipress"),
+                                "searchable" => true,
+                                "orderable" => true,
                             ],
                             [
                                 "field" => "pages",
                                 "data" => "pages",
                                 "title" => __("Pages", "wikipress"),
+                                "searchable" => false,
+                                "orderable" => true,
                             ],
                             [
                                 "field" => "actions",
@@ -145,12 +151,7 @@ class WikiManager extends Manager {
                         "row_callback" => static function (array $row, \WP_Post $wiki): array {
                             $author = get_userdata($wiki->post_author);
                             $initial = strtoupper(substr(get_the_title($wiki), 0, 1));
-                            $page_count = PostHelper::count_pages(
-                                $wiki->ID,
-                                "wp_wiki_page",
-                                "any",
-                                "_wp_wiki_parent",
-                            );
+                            $page_count = PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wp_wiki_parent");
 
                             $row["checkbox"] =
                                 '<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="wiki_ids[]" value="' .
@@ -263,21 +264,29 @@ class WikiManager extends Manager {
                                 "field" => "post_title",
                                 "data" => "title",
                                 "title" => __("Title", "wikipress"),
+                                "searchable" => true,
+                                "orderable" => true,
                             ],
                             [
                                 "field" => "post_author",
                                 "data" => "author",
                                 "title" => __("Author", "wikipress"),
+                                "searchable" => true,
+                                "orderable" => true,
                             ],
                             [
                                 "field" => "post_modified",
                                 "data" => "date",
                                 "title" => __("Date", "wikipress"),
+                                "searchable" => true,
+                                "orderable" => true,
                             ],
                             [
                                 "field" => "post_status",
                                 "data" => "status",
                                 "title" => __("Status", "wikipress"),
+                                "searchable" => true,
+                                "orderable" => true,
                             ],
                             [
                                 "field" => "actions",
