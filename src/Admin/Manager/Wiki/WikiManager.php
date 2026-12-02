@@ -370,10 +370,10 @@ class WikiManager extends Manager {
      */
     public function register_assets(Assets $assets): void {
         $wiki_assets = $this->assets("wiki");
+        $assets->register_group("wiki-manager", $wiki_assets);
         DataTablesHelper::register_assets($assets, "group", "wiki-manager");
         DataTablesHelper::register_assets($assets, "tab", "wikis");
         DataTablesHelper::register_assets($assets, "tab", "wiki-pages");
-        $assets->register_group("wiki-manager", $wiki_assets);
     }
     /**
      * Render the mod manager shell.
