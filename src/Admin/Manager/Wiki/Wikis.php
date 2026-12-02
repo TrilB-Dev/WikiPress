@@ -31,8 +31,28 @@ class Wikis extends WikiManager {
         $wiki_id = absint($_GET["wiki_id"] ?? ($_GET["wiki"] ?? 0));
         $wiki_page_id = 0;
         $action_type = "";
-        $view = isset($_GET["view"]) ? sanitize_key(wp_unslash($_GET["view"])) : "cards";
+        $requested_view = isset($_GET["view"]) ? sanitize_key(wp_unslash($_GET["view"])) : "";
+        $cookie_view = isset($_COOKIE["wikipress_wiki_view"])
+            ? sanitize_key(wp_unslash($_COOKIE["wikipress_wiki_view"]))
+            : "";
+        $view = "" !== $requested_view
+            ? $requested_view
+            : (in_array($cookie_view, ["cards", "table"], true) ? $cookie_view : "cards");
         $view = in_array($view, ["cards", "table"], true) ? $view : "cards";
+        if ("" !== $requested_view) {
+            setcookie(
+                "wikipress_wiki_view",
+                $view,
+                [
+                    "expires" => time() + MONTH_IN_SECONDS,
+                    "path" => "/",
+                    "secure" => is_ssl(),
+                    "httponly" => true,
+                    "samesite" => "Lax",
+                ]
+            );
+            $_COOKIE["wikipress_wiki_view"] = $view;
+        }
         $wiki = $wiki_id > 0 ? get_post($wiki_id) : null;
         $wikis = get_posts([
             "post_type" => "wikipress_wiki",
