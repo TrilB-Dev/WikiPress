@@ -190,25 +190,37 @@ class Wikis extends WikiManager {
 								</h2>
 								<p class="text-secondary mb-0"><?php esc_html_e("Create and manage the individual wikis.", "wikipress"); ?></p>
 							</div>
-							<?php // prettier-ignore
-								echo FormFieldHelper::button(
-									FAHelper::faicon("plus") . " " . __("Create New Page", "wikipress"), 
-									[
-										"type" => "button",
-										"class" => "btn btn-primary btn-sm",
-										"raw" => true,
-										"href" => esc_url(
-											add_query_arg(
-												[
-													"action" => "wikipress_create_wiki_page",
-													"wikipress_wiki_id" => absint($wiki_id),
-													"wikipress_wiki_nonce" => wp_create_nonce("wikipress_create_wiki_page"),
-												],
-												admin_url("admin-post.php"),
-											),
-										),
-									]
-								); ?>
+                            <div class="btn-group" role="group" aria-label="<?php esc_attr_e("Wiki Page Actions", "wikipress"); ?>">
+                                <?php // prettier-ignore
+                                    echo FormFieldHelper::button(
+                                        FAHelper::faicon("angles-left") . " " . __("Back to Wikis", "wikipress"), 
+                                        [
+                                            "type" => "button",
+                                            "class" => "btn btn-outline-secondary btn-sm",
+                                            "raw" => true,
+                                            "href" => admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis"),
+                                        ]
+                                    ); ?>
+                                <?php // prettier-ignore
+                                    echo FormFieldHelper::button(
+                                        FAHelper::faicon("plus") . " " . __("Create New Page", "wikipress"), 
+                                        [
+                                            "type" => "button",
+                                            "class" => "btn btn-primary btn-sm",
+                                            "raw" => true,
+                                            "href" => esc_url(
+                                                add_query_arg(
+                                                    [
+                                                        "action" => "wikipress_create_wiki_page",
+                                                        "wikipress_wiki_id" => absint($wiki_id),
+                                                        "wikipress_wiki_nonce" => wp_create_nonce("wikipress_create_wiki_page"),
+                                                    ],
+                                                    admin_url("admin-post.php"),
+                                                ),
+                                            ),
+                                        ]
+                                    ); ?>
+                            </div>
 						</div>
 						<?php // prettier-ignore
 							$wiki_pages = [];
