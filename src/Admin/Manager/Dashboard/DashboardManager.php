@@ -46,7 +46,7 @@ class DashboardManager extends Manager {
 	 * @since 1.0.0
 	 */
 	public function register_assets( Assets $assets ): void {
-		$this->register_page_assets( $assets, array( 'wikipress' ), 'dashboard' );
+		$this->register_group_assets( $assets, array( 'dashboard' ), 'dashboard' );
 	}
 }
 

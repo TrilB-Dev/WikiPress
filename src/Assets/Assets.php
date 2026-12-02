@@ -226,7 +226,25 @@ class Assets {
         }
 
         $page = RequestHelper::get_key("page", "wikipress");
-        $registered = $this->pages[$page] ?? [];
+        $group = RequestHelper::get_key("group", "");
+        $tab = RequestHelper::get_key("tab", "");
+        $registered = [];
+        $registered = $this->merge_registered_assets(
+            $registered,
+            $this->pages[$page] ?? [],
+        );
+        if ("" !== $group) {
+            $registered = $this->merge_registered_assets(
+                $registered,
+                $this->groups[$group] ?? [],
+            );
+        }
+        if ("" !== $tab) {
+            $registered = $this->merge_registered_assets(
+                $registered,
+                $this->tabs[$tab] ?? [],
+            );
+        }
         $base = apply_filters("wikipress_base_assets", [], "admin");
         $this->enqueue_registered("admin", [
             "styles" => array_merge($base["styles"] ?? [], $registered["styles"] ?? []),
@@ -245,6 +263,36 @@ class Assets {
         $assets = apply_filters("wikipress_" . $context . "_assets", $assets, $context);
         $this->enqueue_bundle($assets);
     }
+
+    /**
+     * Merge registered style and script bundles once by handle.
+     *
+     * @param array<string, array<int, array<string, mixed>>> $target Current bundle.
+     * @param array<string, array<int, array<string, mixed>>> $source Registered bundle.
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    private function merge_registered_assets(array $target, array $source): array {
+        $target["styles"] = array_merge($target["styles"] ?? [], $source["styles"] ?? []);
+        $target["scripts"] = array_merge($target["scripts"] ?? [], $source["scripts"] ?? []);
+
+        foreach (["styles", "scripts"] as $type) {
+            $seen = array();
+            $unique = array();
+            foreach ($target[$type] ?? [] as $asset) {
+                $handle = (string) ($asset["handle"] ?? "");
+                if ("" !== $handle && isset($seen[$handle])) {
+                    continue;
+                }
+                if ("" !== $handle) {
+                    $seen[$handle] = true;
+                }
+                $unique[] = $asset;
+            }
+            $target[$type] = $unique;
+        }
+
+        return $target;
+    }
     /**
      * Enqueues a bundle of assets (styles and scripts).
      *
@@ -253,7 +301,7 @@ class Assets {
      * @since 1.0.0
      */
     protected function enqueue_bundle(array $assets): void {
-        $enqueued_styles = array();
+        $enqueued_styles = [];
         foreach ($assets["styles"] ?? [] as $style) {
             $handle = (string) ($style["handle"] ?? "");
             if ("" === $handle || isset($enqueued_styles[$handle])) {
@@ -268,7 +316,7 @@ class Assets {
                 $style["media"] ?? "all",
             );
         }
-        $enqueued_scripts = array();
+        $enqueued_scripts = [];
         foreach ($assets["scripts"] ?? [] as $script) {
             $handle = (string) ($script["handle"] ?? "");
             if ("" === $handle || isset($enqueued_scripts[$handle])) {
@@ -317,7 +365,7 @@ class Assets {
         }
         if (
             "wikipress" === $route["page"] &&
-            in_array($route["group"], ["manage-mod", "mods"], true) &&
+            in_array($route["group"], ["wiki-manager", "wikis"], true) &&
             wp_script_is("wikipress-admin", "enqueued")
         ) {
             LoaderHelper::localize_script("wikipress-admin", "wikipressManager", [

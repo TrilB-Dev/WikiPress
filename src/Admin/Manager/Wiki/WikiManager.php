@@ -259,10 +259,26 @@ class WikiManager extends Manager {
                                 "searchable" => false,
                                 "orderable" => false,
                             ],
-                            ["field" => "post_title", "data" => "title", "title" => __("Title", "wikipress")],
-                            ["field" => "post_author", "data" => "author", "title" => __("Author", "wikipress")],
-                            ["field" => "post_modified", "data" => "date", "title" => __("Date", "wikipress")],
-                            ["field" => "post_status", "data" => "status", "title" => __("Status", "wikipress")],
+                            [
+                                "field" => "post_title",
+                                "data" => "title",
+                                "title" => __("Title", "wikipress"),
+                            ],
+                            [
+                                "field" => "post_author",
+                                "data" => "author",
+                                "title" => __("Author", "wikipress"),
+                            ],
+                            [
+                                "field" => "post_modified",
+                                "data" => "date",
+                                "title" => __("Date", "wikipress"),
+                            ],
+                            [
+                                "field" => "post_status",
+                                "data" => "status",
+                                "title" => __("Status", "wikipress"),
+                            ],
                             [
                                 "field" => "actions",
                                 "data" => "actions",
@@ -353,11 +369,11 @@ class WikiManager extends Manager {
      * @since 1.0.0
      */
     public function register_assets(Assets $assets): void {
-        $this->register_page_assets($assets, ["wikipress", "wiki-manager"], "wiki");
-        DataTablesHelper::register_assets($assets, "page", "wikipress");
+        $wiki_assets = $this->assets("wiki");
         DataTablesHelper::register_assets($assets, "group", "wiki-manager");
         DataTablesHelper::register_assets($assets, "tab", "wikis");
         DataTablesHelper::register_assets($assets, "tab", "wiki-pages");
+        $assets->register_group("wiki-manager", $wiki_assets);
     }
     /**
      * Render the mod manager shell.

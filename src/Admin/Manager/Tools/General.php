@@ -269,7 +269,7 @@ final class General extends ToolsManager {
 	 * @return void
 	 */
 	public function register_assets( Assets $assets ): void {
-		$this->register_page_assets( $assets, array( 'wikipress' ), 'tools' );
+		$this->register_group_assets( $assets, array( 'tools' ), 'tools' );
 	}
 }
 
