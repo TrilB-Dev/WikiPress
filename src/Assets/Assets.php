@@ -253,28 +253,13 @@ class Assets {
      * @since 1.0.0
      */
     protected function enqueue_bundle(array $assets): void {
-        if (isset($assets["styles"]) && is_string($assets["styles"])) {
-            $assets["styles"] = [
-                [
-                    "handle" => "wikipress-admin-" . $assets["styles"],
-                    "src" => WIKIPRESS_ASSETS_URL . "/dist/css/admin." . $assets["styles"] . ".css",
-                    "deps" => ["wikipress-admin-ui"],
-                    "version" => WIKIPRESS_VERSION,
-                ],
-            ];
-        }
-        if (isset($assets["scripts"]) && is_string($assets["scripts"])) {
-            $assets["scripts"] = [
-                [
-                    "handle" => "wikipress-admin-" . $assets["scripts"],
-                    "src" => WIKIPRESS_ASSETS_URL . "/dist/js/admin." . $assets["scripts"] . ".js",
-                    "deps" => ["wikipress-admin-ui"],
-                    "version" => WIKIPRESS_VERSION,
-                    "in_footer" => true,
-                ],
-            ];
-        }
+        $enqueued_styles = array();
         foreach ($assets["styles"] ?? [] as $style) {
+            $handle = (string) ($style["handle"] ?? "");
+            if ("" === $handle || isset($enqueued_styles[$handle])) {
+                continue;
+            }
+            $enqueued_styles[$handle] = true;
             LoaderHelper::enqueue_style(
                 $style["handle"],
                 $style["src"],
@@ -283,7 +268,13 @@ class Assets {
                 $style["media"] ?? "all",
             );
         }
+        $enqueued_scripts = array();
         foreach ($assets["scripts"] ?? [] as $script) {
+            $handle = (string) ($script["handle"] ?? "");
+            if ("" === $handle || isset($enqueued_scripts[$handle])) {
+                continue;
+            }
+            $enqueued_scripts[$handle] = true;
             LoaderHelper::enqueue_script(
                 $script["handle"],
                 $script["src"],
