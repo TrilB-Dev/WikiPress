@@ -21,7 +21,7 @@ final class Meta {
 	 */
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'register_post_meta' ) );
-		add_filter( 'rest_prepare_wikipress_wiki_page', array( self::class, 'prepare_editor_link' ), 10, 3 );
+		add_filter( 'rest_prepare_wp_wiki_page', array( self::class, 'prepare_editor_link' ), 10, 3 );
 	}
 
 	/**
@@ -56,7 +56,7 @@ final class Meta {
 	 */
 	public static function register_post_meta(): void {
 		register_post_meta(
-			'wikipress_wiki_page',
+			'wp_wiki_page',
 			PermalinkHelper::OVERRIDE_META,
 			array(
 				'type'              => 'string',

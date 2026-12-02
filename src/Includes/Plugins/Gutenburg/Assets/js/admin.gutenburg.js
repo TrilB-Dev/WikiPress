@@ -31,6 +31,42 @@
 	];
 
 	const pagesUrl = config.pagesUrl || '';
+	const createPageUrl = config.createPageUrl || '';
+
+	const updatePostPublishAddNewLink = () => {
+		if (!createPageUrl) {
+			return;
+		}
+
+		let parentId = config.parentId || 0;
+		if (window.wp.data && window.wp.data.select) {
+			const editor = window.wp.data.select('core/editor');
+			if (editor && editor.getEditedPostAttribute) {
+				parentId = editor.getEditedPostAttribute('parent') || parentId;
+			}
+		}
+
+		const url = new URL(createPageUrl, window.location.origin);
+		if (parentId) {
+			url.searchParams.set('wikipress_wiki_id', String(parentId));
+		}
+
+		document.querySelectorAll(
+			'.post-publish-panel__postpublish-buttons a[href*="post-new.php"][href*="wp_wiki_page"]'
+		).forEach((link) => {
+			link.href = url.toString();
+		});
+	};
+
+	updatePostPublishAddNewLink();
+	window.wp.data.subscribe(updatePostPublishAddNewLink);
+
+	if (window.MutationObserver) {
+		new MutationObserver(updatePostPublishAddNewLink).observe(document.body, {
+			childList: true,
+			subtree: true,
+		});
+	}
 
 	const WikiPageBackButton = () => {
 		if (!MainDashboardButton || !FullscreenModeClose || !pagesUrl) {
@@ -42,7 +78,7 @@
 			[]
 		);
 
-		if ('wikipress_wiki_page' !== postType) {
+		if ('wp_wiki_page' !== postType) {
 			return null;
 		}
 
@@ -76,7 +112,7 @@
 			[]
 		);
 
-		if ( 'wikipress_wiki_page' !== postType ) {
+		if ( 'wp_wiki_page' !== postType ) {
 			return null;
 		}
 

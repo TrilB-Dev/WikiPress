@@ -51,7 +51,7 @@ final class Menus {
 	 */
 	public static function filter_wiki_menu_labels( array $items, \stdClass $args ): array {
 		foreach ( $items as $item ) {
-			if ( 'wikipress_wiki_page' === (string) $item->object ) {
+			if ( 'wp_wiki_page' === (string) $item->object ) {
 				$item->title = MenuHelper::prefix_page_title( (string) $item->title, (int) $item->object_id );
 			}
 		}
@@ -66,7 +66,7 @@ final class Menus {
 	 * @return string
 	 */
 	public static function filter_menu_meta_box_page_title( string $title, int $post_id ): string {
-		if ( 'wikipress_wiki_page' !== get_post_type( $post_id ) ) {
+		if ( 'wp_wiki_page' !== get_post_type( $post_id ) ) {
 			return $title;
 		}
 

@@ -164,7 +164,7 @@ final class FunctionsWiki {
 
         $postarr = array(
             'ID'           => $wiki_id > 0 ? $wiki_id : 0,
-            'post_type'    => 'wikipress_wiki',
+            'post_type'    => 'wp_wiki',
             'post_title'   => $title,
             'post_name'    => '' === $slug ? sanitize_title( $title ) : $slug,
             'post_excerpt' => $excerpt,
@@ -217,15 +217,15 @@ final class FunctionsWiki {
         delete_post_meta( $saved_id, '_wikipress_wiki_settings' );
 
         if ( ! empty( $category_ids ) ) {
-            wp_set_object_terms( $saved_id, array_map( 'absint', $category_ids ), 'wikipress_category', false );
+            wp_set_object_terms( $saved_id, array_map( 'absint', $category_ids ), 'wp_wiki_category', false );
         } else {
-            wp_set_object_terms( $saved_id, array(), 'wikipress_category', false );
+            wp_set_object_terms( $saved_id, array(), 'wp_wiki_category', false );
         }
 
         if ( ! empty( $tag_ids ) ) {
-            wp_set_object_terms( $saved_id, array_map( 'absint', $tag_ids ), 'wikipress_tag', false );
+            wp_set_object_terms( $saved_id, array_map( 'absint', $tag_ids ), 'wp_wiki_tag', false );
         } else {
-            wp_set_object_terms( $saved_id, array(), 'wikipress_tag', false );
+            wp_set_object_terms( $saved_id, array(), 'wp_wiki_tag', false );
         }
 
         if ( ! empty( $settings['permalink'] ) && ! empty( $settings['permalink_override'] ) ) {
@@ -265,7 +265,7 @@ final class FunctionsWiki {
         if ( $delete_child_pages ) {
             $child_pages = get_posts(
                 array(
-                    'post_type'      => 'wikipress_wiki_page',
+                    'post_type'      => 'wp_wiki_page',
                     'post_status'    => 'any',
                     'posts_per_page' => -1,
                     'post_parent'    => $wiki_id,
@@ -300,14 +300,14 @@ final class FunctionsWiki {
 
         $wiki_id = absint( $_POST['wikipress_wiki_id'] ?? $_GET['wikipress_wiki_id'] ?? 0 );
         $wiki = $wiki_id > 0 ? get_post( $wiki_id ) : null;
-        if ( ! $wiki || 'wikipress_wiki' !== $wiki->post_type ) {
+        if ( ! $wiki || 'wp_wiki' !== $wiki->post_type ) {
             wp_safe_redirect( admin_url( 'admin.php?page=wikipress&group=wiki-manager&tab=wikis&wikipress_notice=wiki_page_missing_wiki' ) );
             exit;
         }
 
         $page_id = wp_insert_post(
             array(
-                'post_type'   => 'wikipress_wiki_page',
+                'post_type'   => 'wp_wiki_page',
                 'post_parent' => $wiki_id,
                 'post_title'  => __( 'Untitled Wiki Page', 'wikipress' ),
                 'post_status' => 'draft',
@@ -359,7 +359,7 @@ final class FunctionsWiki {
 
         $postarr = array(
             'ID'           => $page_id > 0 ? $page_id : 0,
-            'post_type'    => 'wikipress_wiki_page',
+            'post_type'    => 'wp_wiki_page',
             'post_parent'  => $wiki_id,
             'post_title'   => $title,
             'post_name'    => '' === $slug ? sanitize_title( $title ) : $slug,

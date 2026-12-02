@@ -126,14 +126,14 @@ final class MenuHelper {
 		$items = wp_get_nav_menu_items( $menu_id, array( 'post_status' => 'any' ) );
 		$known_page_ids = array();
 		foreach ( (array) $items as $item ) {
-			if ( 'post_type' === $item->type && 'wikipress_wiki_page' === $item->object ) {
+			if ( 'post_type' === $item->type && 'wp_wiki_page' === $item->object ) {
 				$known_page_ids[ (int) $item->object_id ] = (int) $item->ID;
 			}
 		}
 
 		$page_ids = get_posts(
 			array(
-				'post_type'      => 'wikipress_wiki_page',
+				'post_type'      => 'wp_wiki_page',
 				'post_status'    => 'publish',
 				'post_parent'    => $wiki_id,
 				'fields'         => 'ids',
@@ -150,7 +150,7 @@ final class MenuHelper {
 					array(
 						'menu-item-title'     => get_the_title( $page_id ),
 						'menu-item-object-id' => $page_id,
-						'menu-item-object'    => 'wikipress_wiki_page',
+						'menu-item-object'    => 'wp_wiki_page',
 						'menu-item-type'      => 'post_type',
 						'menu-item-status'    => 'publish',
 					)
@@ -165,7 +165,7 @@ final class MenuHelper {
 				array(
 					'menu-item-title'     => get_the_title( $page_id ),
 					'menu-item-object-id' => $page_id,
-					'menu-item-object'    => 'wikipress_wiki_page',
+					'menu-item-object'    => 'wp_wiki_page',
 					'menu-item-type'      => 'post_type',
 					'menu-item-status'    => 'publish',
 				)

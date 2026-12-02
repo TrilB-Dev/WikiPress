@@ -55,7 +55,7 @@ class Wikis extends WikiManager {
         }
         $wiki = $wiki_id > 0 ? get_post($wiki_id) : null;
         $wikis = get_posts([
-            "post_type" => "wikipress_wiki",
+            "post_type" => "wp_wiki",
             "post_status" => "any",
             "posts_per_page" => 25,
             "orderby" => "title",
@@ -69,7 +69,7 @@ class Wikis extends WikiManager {
         $author_avatar = $wiki instanceof \WP_Post ? get_avatar_url($wiki->post_author, ["size" => 64]) : "";
         $page_count =
             $wiki instanceof \WP_Post
-                ? PostHelper::count_pages($wiki->ID, "wikipress_wiki_page", "any", "_wikipress_wiki_id")
+                ? PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wikipress_wiki_id")
                 : 0;
 
         $notice_messages = [
@@ -246,7 +246,7 @@ class Wikis extends WikiManager {
 							$wiki_pages = [];
 							if ($wiki_id > 0) {
 								$wiki_pages = get_posts([
-									"post_type" => "wikipress_wiki_page",
+									"post_type" => "wp_wiki_page",
 									"post_status" => "any",
 									"post_parent" => $wiki_id,
 									"posts_per_page" => -1,
@@ -279,7 +279,7 @@ class Wikis extends WikiManager {
 					$wiki->logo_url = get_post_meta($wiki->ID, "_wikipress_logo_url", true);
 					$wiki->page_count =
 						$wiki instanceof \WP_Post
-							? PostHelper::count_pages($wiki->ID, "wikipress_wiki_page", "any", "_wikipress_wiki_id")
+							? PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wikipress_wiki_id")
 							: 0;
 					$wiki->creation_date = $wiki instanceof \WP_Post ? get_the_date("", $wiki) : "";
 					$wiki->update_date = $wiki instanceof \WP_Post ? get_the_modified_date("", $wiki) : "";
@@ -386,7 +386,7 @@ class Wikis extends WikiManager {
 									"data-wiki-title" => get_the_title($wiki),
 									"data-wiki-pages-count" => PostHelper::count_pages(
 										$wiki->ID,
-										"wikipress_wiki_page",
+										"wp_wiki_page",
 										"any",
 										"_wikipress_wiki_id",
 									),
@@ -596,18 +596,18 @@ class Wikis extends WikiManager {
 
         $settings = array_merge($defaults, $settings);
 
-        $category_selected = $is_edit ? wp_get_post_terms($wiki_id, "wikipress_category", ["fields" => "ids"]) : [];
-        $tag_selected = $is_edit ? wp_get_post_terms($wiki_id, "wikipress_tag", ["fields" => "ids"]) : [];
+        $category_selected = $is_edit ? wp_get_post_terms($wiki_id, "wp_wiki_category", ["fields" => "ids"]) : [];
+        $tag_selected = $is_edit ? wp_get_post_terms($wiki_id, "wp_wiki_tag", ["fields" => "ids"]) : [];
         $category_selected = array_map("absint", (array) $category_selected);
         $tag_selected = array_map("absint", (array) $tag_selected);
         $category_options = [];
         $tag_options = [];
         $category_terms = get_terms([
-            "taxonomy" => "wikipress_category",
+            "taxonomy" => "wp_wiki_category",
             "hide_empty" => false,
         ]);
         $tag_terms = get_terms([
-            "taxonomy" => "wikipress_tag",
+            "taxonomy" => "wp_wiki_tag",
             "hide_empty" => false,
         ]);
 

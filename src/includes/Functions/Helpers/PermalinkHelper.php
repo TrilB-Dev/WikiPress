@@ -91,7 +91,7 @@ final class PermalinkHelper {
 
 		if ( '' === $pattern && $object_id > 0 ) {
 			$object = get_post( $object_id );
-			if ( $object && 'wikipress_wiki_page' === $object->post_type && $object->post_parent > 0 ) {
+			if ( $object && 'wp_wiki_page' === $object->post_type && $object->post_parent > 0 ) {
 				$pattern = get_post_meta( $object->post_parent, self::OVERRIDE_META, true );
 			}
 		}

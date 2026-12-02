@@ -102,7 +102,7 @@ class WikiManager extends Manager {
                 return DataTablesHelper::server_response(
                     [
                         "source" => "post",
-                        "post_type" => "wikipress_wiki",
+                        "post_type" => "wp_wiki",
                         "post_status" => "any",
                         "nonce_action" => "wikipress_wikis_table",
                         "nonce_name" => "nonce",
@@ -147,7 +147,7 @@ class WikiManager extends Manager {
                             $initial = strtoupper(substr(get_the_title($wiki), 0, 1));
                             $page_count = PostHelper::count_pages(
                                 $wiki->ID,
-                                "wikipress_wiki_page",
+                                "wp_wiki_page",
                                 "any",
                                 "_wikipress_wiki_id",
                             );
@@ -228,7 +228,7 @@ class WikiManager extends Manager {
                     return DataTablesHelper::server_response(
                         [
                             "source" => "post",
-                            "post_type" => "wikipress_wiki_page",
+                            "post_type" => "wp_wiki_page",
                             "post_status" => "any",
                             "nonce_action" => "wikipress_wiki_pages_table",
                             "nonce_name" => "nonce",
@@ -245,7 +245,7 @@ class WikiManager extends Manager {
                 return DataTablesHelper::server_response(
                     [
                         "source" => "post",
-                        "post_type" => "wikipress_wiki_page",
+                        "post_type" => "wp_wiki_page",
                         "post_status" => "any",
                         "nonce_action" => "wikipress_wiki_pages_table",
                         "nonce_name" => "nonce",
