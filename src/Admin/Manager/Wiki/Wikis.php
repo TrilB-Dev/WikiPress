@@ -64,12 +64,12 @@ class Wikis extends WikiManager {
         $title = $wiki instanceof \WP_Post ? $wiki->post_title : "";
         $slug = $wiki instanceof \WP_Post ? $wiki->post_name : "";
         $excerpt = $wiki instanceof \WP_Post ? $wiki->post_excerpt : "";
-        $logo = $wiki instanceof \WP_Post ? get_post_meta($wiki->ID, "_wikipress_logo_id", true) : "";
+        $logo = $wiki instanceof \WP_Post ? get_post_meta($wiki->ID, "_wp_logo_id", true) : "";
         $logo_url = $logo ? wp_get_attachment_image_url($logo, "medium") : "";
         $author_avatar = $wiki instanceof \WP_Post ? get_avatar_url($wiki->post_author, ["size" => 64]) : "";
         $page_count =
             $wiki instanceof \WP_Post
-                ? PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wikipress_wiki_id")
+                ? PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wp_wiki_parent")
                 : 0;
 
         $notice_messages = [
@@ -276,10 +276,10 @@ class Wikis extends WikiManager {
 				<?php //prettier-ignore
 					$author = get_userdata($wiki->post_author);
 					$author->user_avatar_url = get_avatar_url($wiki->post_author, ["size" => 64]);
-					$wiki->logo_url = get_post_meta($wiki->ID, "_wikipress_logo_url", true);
+					$wiki->logo_url = get_post_meta($wiki->ID, "_wp_logo_url", true);
 					$wiki->page_count =
 						$wiki instanceof \WP_Post
-							? PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wikipress_wiki_id")
+							? PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wp_wiki_parent")
 							: 0;
 					$wiki->creation_date = $wiki instanceof \WP_Post ? get_the_date("", $wiki) : "";
 					$wiki->update_date = $wiki instanceof \WP_Post ? get_the_modified_date("", $wiki) : "";
@@ -388,7 +388,7 @@ class Wikis extends WikiManager {
 										$wiki->ID,
 										"wp_wiki_page",
 										"any",
-										"_wikipress_wiki_id",
+										"_wp_wiki_parent",
 									),
 								]
 							); ?>
@@ -564,7 +564,7 @@ class Wikis extends WikiManager {
         $info_id = $modal_id . "-info";
         $settings_heading_id = $modal_id . "-settings-heading";
         $settings_id = $modal_id . "-settings";
-        $legacy_settings = $is_edit ? get_post_meta($wiki_id, "_wikipress_wiki_settings", true) : [];
+        $legacy_settings = $is_edit ? get_post_meta($wiki_id, "_wp_wiki_settings", true) : [];
         if (!is_array($legacy_settings)) {
             $legacy_settings = [];
         }
@@ -578,11 +578,11 @@ class Wikis extends WikiManager {
         ];
 
         $setting_meta_keys = [
-            "logo" => "_wikipress_wiki_logo",
-            "navigation_position" => "_wikipress_wiki_navigation_position",
-            "internal_wiki" => "_wikipress_wiki_internal_wiki",
-            "permalink_override" => "_wikipress_wiki_permalink_override",
-            "permalink" => "_wikipress_wiki_permalink",
+            "logo" => "_wp_wiki_logo",
+            "navigation_position" => "_wp_wiki_navigation_position",
+            "internal_wiki" => "_wp_wiki_internal_wiki",
+            "permalink_override" => "_wp_wiki_permalink_override",
+            "permalink" => "_wp_wiki_permalink",
         ];
 
         $settings = [];

@@ -19,7 +19,7 @@ final class PermalinkHelper {
 	 *
 	 * @since 1.0.0
 	 */
-	public const OVERRIDE_META = '_wikipress_permalink';
+	public const OVERRIDE_META = '_wp_permalink';
 
 	/**
 	 * Resolve a reusable alias map for a plugin-specific permalink scheme.

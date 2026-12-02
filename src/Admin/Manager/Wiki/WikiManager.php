@@ -149,7 +149,7 @@ class WikiManager extends Manager {
                                 $wiki->ID,
                                 "wp_wiki_page",
                                 "any",
-                                "_wikipress_wiki_id",
+                                "_wp_wiki_parent",
                             );
 
                             $row["checkbox"] =

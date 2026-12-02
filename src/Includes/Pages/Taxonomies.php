@@ -24,6 +24,42 @@ final class Taxonomies {
     public static function register(): void {
         self::category_taxonomy();
         self::tag_taxonomy();
+        self::page_category_taxonomy();
+        self::page_tag_taxonomy();
+    }
+
+    /**
+     * Get shared REST-visible term metadata fields.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function term_meta_fields(): array {
+        return [
+            "_wp_colour" => [
+                "type" => "string",
+                "single" => true,
+                "show_in_rest" => true,
+                "sanitize_callback" => "sanitize_hex_color",
+            ],
+            "_wp_icon" => [
+                "type" => "string",
+                "single" => true,
+                "show_in_rest" => true,
+                "sanitize_callback" => "sanitize_key",
+            ],
+            "_wp_sort_order" => [
+                "type" => "integer",
+                "single" => true,
+                "show_in_rest" => true,
+                "sanitize_callback" => "absint",
+            ],
+            "_wp_enabled" => [
+                "type" => "boolean",
+                "single" => true,
+                "show_in_rest" => true,
+                "sanitize_callback" => "rest_sanitize_boolean",
+            ],
+        ];
     }
 
     /**
@@ -48,6 +84,7 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "category"],
+            "meta" => self::term_meta_fields(),
         ]);
     }
 
@@ -73,6 +110,57 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "tag"],
+            "meta" => self::term_meta_fields(),
+        ]);
+    }
+
+    /**
+     * Register wiki-page categories.
+     *
+     * @return bool
+     */
+    private static function page_category_taxonomy(): bool {
+        if (taxonomy_exists("wp_wiki_page_category")) {
+            return true;
+        }
+
+        return Taxonomy::create("wp_wiki_page_category", [
+            "label" => __("Wiki Page Categories", "wikipress"),
+            "description" => __("Categories used to organize wiki pages.", "wikipress"),
+            "post_type" => ["wp_wiki_page"],
+            "hierarchical" => true,
+            "public" => true,
+            "show_ui" => true,
+            "show_in_menu" => false,
+            "show_admin_column" => true,
+            "show_in_rest" => true,
+            "rewrite" => ["slug" => "wiki-page-category"],
+            "meta" => self::term_meta_fields(),
+        ]);
+    }
+
+    /**
+     * Register wiki-page tags.
+     *
+     * @return bool
+     */
+    private static function page_tag_taxonomy(): bool {
+        if (taxonomy_exists("wp_wiki_page_tag")) {
+            return true;
+        }
+
+        return Taxonomy::create("wp_wiki_page_tag", [
+            "label" => __("Wiki Page Tags", "wikipress"),
+            "description" => __("Tags used to describe wiki pages.", "wikipress"),
+            "post_type" => ["wp_wiki_page"],
+            "hierarchical" => false,
+            "public" => true,
+            "show_ui" => true,
+            "show_in_menu" => false,
+            "show_admin_column" => true,
+            "show_in_rest" => true,
+            "rewrite" => ["slug" => "wiki-page-tag"],
+            "meta" => self::term_meta_fields(),
         ]);
     }
 }

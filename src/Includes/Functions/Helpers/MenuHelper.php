@@ -94,8 +94,8 @@ final class MenuHelper {
 			);
 		}
 
-		update_post_meta( $wiki_id, '_wikipress_nav_menu_location', $definition['location'] );
-		update_post_meta( $wiki_id, '_wikipress_nav_menu_id', $menu_id );
+		update_post_meta( $wiki_id, '_wp_nav_menu_location', $definition['location'] );
+		update_post_meta( $wiki_id, '_wp_nav_menu_id', $menu_id );
 
 		$locations = get_theme_mod( 'nav_menu_locations', array() );
 		$locations = is_array( $locations ) ? $locations : array();
@@ -118,7 +118,7 @@ final class MenuHelper {
 			return;
 		}
 
-		$menu_id = $menu_id > 0 ? $menu_id : absint( get_post_meta( $wiki_id, '_wikipress_nav_menu_id', true ) );
+		$menu_id = $menu_id > 0 ? $menu_id : absint( get_post_meta( $wiki_id, '_wp_nav_menu_id', true ) );
 		if ( $menu_id <= 0 ) {
 			return;
 		}

@@ -188,11 +188,11 @@ final class FunctionsWiki {
         );
 
         $meta_fields = array(
-            'logo'                => '_wikipress_wiki_logo',
-            'navigation_position' => '_wikipress_wiki_navigation_position',
-            'internal_wiki'       => '_wikipress_wiki_internal_wiki',
-            'permalink_override'  => '_wikipress_wiki_permalink_override',
-            'permalink'           => '_wikipress_wiki_permalink',
+            'logo'                => '_wp_wiki_logo',
+            'navigation_position' => '_wp_wiki_navigation_position',
+            'internal_wiki'       => '_wp_wiki_internal_wiki',
+            'permalink_override'  => '_wp_wiki_permalink_override',
+            'permalink'           => '_wp_wiki_permalink',
         );
 
         foreach ( $meta_fields as $setting_key => $meta_key ) {
@@ -214,7 +214,7 @@ final class FunctionsWiki {
             }
         }
 
-        delete_post_meta( $saved_id, '_wikipress_wiki_settings' );
+        delete_post_meta( $saved_id, '_wp_wiki_settings' );
 
         if ( ! empty( $category_ids ) ) {
             wp_set_object_terms( $saved_id, array_map( 'absint', $category_ids ), 'wp_wiki_category', false );
@@ -321,6 +321,8 @@ final class FunctionsWiki {
             exit;
         }
 
+        update_post_meta( $page_id, '_wp_wiki_parent', $wiki_id );
+
         wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . absint( $page_id ) ) );
         exit;
     }
@@ -374,6 +376,8 @@ final class FunctionsWiki {
             wp_safe_redirect( $redirect );
             exit;
         }
+
+        update_post_meta( $saved_id, '_wp_wiki_parent', $wiki_id );
 
         MenuHelper::sync_wiki_page_items( $wiki_id );
 

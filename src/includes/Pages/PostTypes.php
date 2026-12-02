@@ -49,6 +49,50 @@ final class PostTypes {
             "rewrite" => ["slug" => "wiki"],
             "capability_type" => "post",
             "map_meta_cap" => true,
+            "meta" => [
+                "_wp_wiki_logo" => [
+                    "type" => "string",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "sanitize_text_field",
+                ],
+                "_wp_wiki_navigation_position" => [
+                    "type" => "string",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "sanitize_key",
+                ],
+                "_wp_wiki_internal_wiki" => [
+                    "type" => "boolean",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "rest_sanitize_boolean",
+                ],
+                "_wp_wiki_permalink_override" => [
+                    "type" => "boolean",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "rest_sanitize_boolean",
+                ],
+                "_wp_wiki_permalink" => [
+                    "type" => "string",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "sanitize_text_field",
+                ],
+                "_wp_nav_menu_location" => [
+                    "type" => "string",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "sanitize_key",
+                ],
+                "_wp_nav_menu_id" => [
+                    "type" => "integer",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "absint",
+                ],
+            ],
         ]);
     }
     /**
@@ -86,6 +130,14 @@ final class PostTypes {
             "rewrite" => ["slug" => "page"],
             "capability_type" => "post",
             "map_meta_cap" => true,
+            "meta" => [
+                "_wp_wiki_parent" => [
+                    "type" => "integer",
+                    "single" => true,
+                    "show_in_rest" => true,
+                    "sanitize_callback" => "absint",
+                ],
+            ],
         ]);
     }
 }

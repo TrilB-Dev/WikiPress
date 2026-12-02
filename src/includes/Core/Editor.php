@@ -141,7 +141,7 @@ final class Editor {
 			return false;
 		}
 
-		update_post_meta( $post_id, '_wikipress_page_id', $page_id );
+		update_post_meta( $post_id, '_wp_page_id', $page_id );
 		return true;
 	}
 
