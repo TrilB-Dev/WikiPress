@@ -555,7 +555,21 @@ final class DataTablesHelper {
 
             $result = call_user_func($handler, $_REQUEST);
             if (is_wp_error($result)) {
-                wp_send_json_error(["message" => $result->get_error_message()], 400);
+                wp_send_json_error(
+                    [
+                        "message" => $result->get_error_message(),
+                        "table_id" => sanitize_html_class(
+                            (string) ($_REQUEST["table_id"] ?? "")
+                        ),
+                        "source" => SanitizationHelper::key(
+                            (string) ($_REQUEST["wikipress_datatables_source"] ?? "")
+                        ),
+                        "post_type" => SanitizationHelper::key(
+                            (string) ($_REQUEST["wikipress_datatables_post_type"] ?? "")
+                        ),
+                    ],
+                    400
+                );
             }
             if (is_array($result)) {
                 wp_send_json($result);
