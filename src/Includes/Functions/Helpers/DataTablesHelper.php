@@ -246,21 +246,29 @@ final class DataTablesHelper {
             self::register_ajax(
                 $action,
                 static function (array $request) use ($server_config): array {
+                    $table_id = sanitize_html_class(
+                        (string) ($request["table_id"] ?? ($server_config["table_id"] ?? "")),
+                    );
+                    $stored_config = "" !== $table_id
+                        ? (self::$table_configs[$table_id] ?? [])
+                        : [];
+                    $effective_config = array_merge($server_config, $stored_config);
+
                     $resolved_config = [
                         "source" => SanitizationHelper::key(
-                            (string) ($request["wikipress_datatables_source"] ?? ($server_config["source"] ?? "")),
+                            (string) ($request["wikipress_datatables_source"] ?? ($effective_config["source"] ?? "")),
                         ),
                         "taxonomy" => SanitizationHelper::key(
-                            (string) ($request["wikipress_datatables_taxonomy"] ?? ($server_config["taxonomy"] ?? "")),
+                            (string) ($request["wikipress_datatables_taxonomy"] ?? ($effective_config["taxonomy"] ?? "")),
                         ),
                         "post_type" => SanitizationHelper::key(
                             (string) ($request["wikipress_datatables_post_type"] ??
-                                ($server_config["post_type"] ?? "")),
+                            ($effective_config["post_type"] ?? "")),
                             "post",
                         ),
                         "post_status" => SanitizationHelper::key(
                             (string) ($request["wikipress_datatables_post_status"] ??
-                                ($server_config["post_status"] ?? "publish")),
+                            ($effective_config["post_status"] ?? "publish")),
                             "publish",
                         ),
                         "hide_empty" => "1" === (string) ($request["wikipress_datatables_hide_empty"] ?? ""),
@@ -268,24 +276,25 @@ final class DataTablesHelper {
                             isset($request["wikipress_datatables_meta_search_keys"]) &&
                             is_array($request["wikipress_datatables_meta_search_keys"])
                                 ? array_values($request["wikipress_datatables_meta_search_keys"])
-                                : (array) ($server_config["meta_search_keys"] ?? []),
+                            : (array) ($effective_config["meta_search_keys"] ?? []),
                         "columns" =>
                             isset($request["wikipress_datatables_columns"]) &&
                             is_array($request["wikipress_datatables_columns"])
                                 ? array_values($request["wikipress_datatables_columns"])
-                                : (array) ($server_config["columns"] ?? []),
+                            : (array) ($effective_config["columns"] ?? []),
                         "nonce_action" =>
                             (string) ($request["wikipress_datatables_nonce_action"] ??
-                                ($server_config["nonce_action"] ?? "")),
+                            ($effective_config["nonce_action"] ?? "")),
                         "nonce_name" =>
                             (string) ($request["wikipress_datatables_nonce_name"] ??
-                                ($server_config["nonce_name"] ?? "nonce")),
+                            ($effective_config["nonce_name"] ?? "nonce")),
                         "capability" =>
                             (string) ($request["wikipress_datatables_capability"] ??
-                                ($server_config["capability"] ?? "")),
-                        "table_id" => sanitize_html_class(
-                            (string) ($request["table_id"] ?? ($server_config["table_id"] ?? "")),
-                        ),
+                            ($effective_config["capability"] ?? "")),
+                        "query_args" => (array) ($effective_config["query_args"] ?? []),
+                        "row_callback" => $effective_config["row_callback"] ?? null,
+                        "meta_search_keys" => (array) ($effective_config["meta_search_keys"] ?? []),
+                        "table_id" => $table_id,
                     ];
                     return self::server_response($resolved_config, $request);
                 },
