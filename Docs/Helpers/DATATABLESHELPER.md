@@ -117,106 +117,47 @@ Use `attributes` to add markup attributes:
 )
 ```
 
-## Ajax data source
+## Single-call server-side table
+
+Use `DataTablesHelper::table()` for both markup and server-side setup:
 
 ```php
-$options = [
-    "ajax" => DataTablesHelper::ajax(
-        admin_url("admin-ajax.php?action=wikipress_mods_table"),
-        [
-            "nonce" => wp_create_nonce("wikipress_mods_table"),
-        ],
-        "POST",
-        "data",
-    ),
-    "serverSide" => true,
-    "processing" => true,
-];
-```
-
-The returned configuration sends WordPress requests and a DataTables data source to the browser.
-
-Register the endpoint with WordPress authorization and nonce validation:
-
-```php
-DataTablesHelper::register_ajax(
-    "wikipress_mods_table",
-    static function (array $request): array {
-        return DataTablesHelper::server_response(
-            [
-                "table" => $wpdb->prefix . "wikipress_mods",
-                "primary_key" => "id",
-                "nonce_action" => "wikipress_mods_table",
-                "nonce_name" => "nonce",
-                "capability" => "manage_options",
-                "columns" => [["field" => "id", "title" => "ID"], ["field" => "name", "title" => "Name"]],
-            ],
-            $request,
-        );
-    },
+echo DataTablesHelper::table(
+    "wikipress-mods-table",
     [
+        ["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false],
+        ["field" => "name", "title" => "Name"],
+        ["field" => "status", "title" => "Status"],
+    ],
+    [],
+    [
+        "class" => "table align-middle mb-0",
+        "action" => "wikipress_mods_table",
+        "source" => "post",
+        "post_type" => "wikipress_mod",
+        "post_status" => "any",
         "nonce_action" => "wikipress_mods_table",
         "nonce_name" => "nonce",
-        "nonce" => true,
-        "capability" => "manage_options",
+        "capability" => "wikipress_manager_mods_view",
+        "meta_search_keys" => ["_wikipress_version"],
+        "serverSide" => true,
+        "processing" => true,
+        "pageLength" => 25,
+        "row_callback" => static function (array $row, \WP_Post $post): array {
+            $row["name"] = esc_html(get_the_title($post));
+            return $row;
+        },
     ],
 );
 ```
 
-`nonce_action`, `nonce_name`, and `capability` must match the rendered page and server response configuration.
+`table()` registers the WordPress Ajax action, builds the nonce and Ajax URL, dispatches the configured source, and renders the canvas markup. Callers do not need separate `ajax()`, `register_ajax()`, or `server_response()` calls.
 
 ## Server-side processing
 
-`server_response()` uses the installed `datatables.net/editor-php` read-only `DataTable` API.
-
-```php
-$response = DataTablesHelper::server_response(
-    [
-        "table" => $wpdb->prefix . "wikipress_mods",
-        "primary_key" => "id",
-        "nonce_action" => "wikipress_mods_table",
-        "nonce_name" => "nonce",
-        "capability" => "manage_options",
-        "columns" => [
-            ["field" => "id", "name" => "id", "title" => "ID"],
-            ["field" => "name", "name" => "name", "title" => "Name"],
-            ["field" => "type_slug", "name" => "type", "title" => "Type"],
-        ],
-        "where" => [
-            [
-                "field" => "status",
-                "operator" => "=",
-                "value" => "active",
-            ],
-        ],
-        "joins" => [
-            [
-                "table" => $wpdb->prefix . "wikipress_types",
-                "field1" => "mods.type_id",
-                "operator" => "=",
-                "field2" => "types.id",
-            ],
-        ],
-    ],
-    $_REQUEST,
-);
-```
+Server-side processing is private to `DataTablesHelper::table()`. Public callers supply source configuration such as `source`, `table`, `post_type`, `taxonomy`, `columns`, `where`, `joins`, `where_callback`, nonce, and capability.
 
 Supported simple `where` operators are `=`, `!=`, `<`, `<=`, `>`, `>=`, `LIKE`, and `NOT LIKE`. Column and table names are validated before SQL processing. Join conditions may use named field operators only; do not interpolate request values into join strings.
-
-For dynamic conditions, use `where_callback`:
-
-```php
-'where_callback' => static function ( $table_instance, array $request ): void {
-	if ( ! empty( $request['owner_id'] ) ) {
-		$table_instance->where(
-			'owner_id',
-			absint( $request['owner_id'] ),
-			'='
-		);
-	}
-},
-```
 
 ## Database connection
 
