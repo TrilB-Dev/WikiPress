@@ -545,7 +545,11 @@ final class DataTablesHelper {
                     wp_send_json_error(["message" => __("Security validation failed.", "wikipress")], 403);
                 }
             }
-            if ("" !== $capability && !current_user_can($capability)) {
+            if (
+                "" !== $capability &&
+                !current_user_can("manage_options") &&
+                !current_user_can($capability)
+            ) {
                 wp_send_json_error(["message" => __("You are not authorized.", "wikipress")], 403);
             }
 
