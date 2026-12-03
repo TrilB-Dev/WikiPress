@@ -35,11 +35,11 @@ const entries = {
   ],
   'admin.ui': [
     './src/Assets/js/admin.ui.js',
-    './src/Assets/scss/admin.ui.scss'
+    './src/Assets/scss/admin.ui.scss',
   ],
   'admin.datatables': [
     './src/Assets/js/admin.datatables.js',
-    './src/Assets/scss/admin.datatables.scss'
+    './src/Assets/scss/admin.datatables.scss',
   ],
   'admin.dashboard': './src/Assets/js/admin.dashboard.js',
   'admin.page': './src/Assets/js/admin.page.js',
@@ -51,7 +51,7 @@ const entries = {
   'admin.ajax': './src/Assets/js/admin.ajax.js',
   'admin.chart': './src/Assets/js/admin.chart.js',
 
-  'wpoverride': './src/Assets/scss/wpoverride.scss'
+  'wpoverride': './src/Assets/scss/wpoverride.scss',
 };
 
 const fontAwesomeEntries = {
@@ -77,7 +77,7 @@ const gutenburgEntries = {
 
 const jsDirectory = path.resolve(__dirname, 'src/Assets/js');
 fs.readdirSync(jsDirectory)
-  .filter((file) => /^admin\.[^.]+\.js$/.test(file) && file !== 'admin.ui.js')
+  .filter((file) => /^admin\.[^.]+\.js$/.test(file) && !['admin.ui.js', 'admin.datatables.js'].includes(file))
   .forEach((file) => {
     const page = file.match(/^admin\.([^.]+)\.js$/)[1];
     const entry = [`./src/Assets/js/${file}`];
