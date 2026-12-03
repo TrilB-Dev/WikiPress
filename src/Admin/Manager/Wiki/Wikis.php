@@ -4,6 +4,7 @@
  *
  * @since 1.0.0
  */
+//prettier-ignore
 namespace WikiPress\Admin\Manager\Wiki;
 
 use WikiPress\Admin\Manager\Wiki\WikiManager;
@@ -862,36 +863,26 @@ class Wikis extends WikiManager {
             ],
         ];
         ?>
-		<div class="modal fade" id="<?php echo esc_attr(
-      $modal_id,
-  ); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr($modal_title_id); ?>" aria-hidden="true">
+		<div class="modal fade" id="<?php echo esc_attr( $modal_id ); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr($modal_title_id); ?>" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
 				<div class="modal-content">
-					<form id="<?php echo esc_attr(
-         $modal_id . "-save-form",
-     ); ?>" method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+					<form id="<?php echo esc_attr( $modal_id . "-save-form" ); ?>" method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
 						<input type="hidden" name="action" value="wikipress_save_wiki" />
 						<input type="hidden" name="wikipress_wiki_id" value="<?php echo esc_attr((string) $wiki_id); ?>" />
 						<?php wp_nonce_field("wikipress_save_wiki", "wikipress_wiki_nonce"); ?>
 						<div class="modal-header">
-							<h5 class="modal-title" id="<?php echo esc_attr(
-           $modal_title_id,
-       ); ?>"><?php echo esc_html($is_edit ? __("Edit Wiki", "wikipress") : __("Create Wiki", "wikipress")); ?></h5>
+							<h5 class="modal-title" id="<?php echo esc_attr( $modal_title_id ); ?>"><?php echo esc_html($is_edit ? __("Edit Wiki", "wikipress") : __("Create Wiki", "wikipress")); ?></h5>
 							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 						</div>
 						<div class="modal-body">
 							<div class="accordion" id="<?php echo esc_attr($accordion_id); ?>">
 								<div class="accordion-item">
 									<h2 class="accordion-header" id="<?php echo esc_attr($info_heading_id); ?>">
-										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr(
-              $info_id,
-          ); ?>" aria-expanded="true" aria-controls="<?php echo esc_attr($info_id); ?>">
+										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr( $info_id ); ?>" aria-expanded="true" aria-controls="<?php echo esc_attr($info_id); ?>">
 											<?php esc_html_e("Wiki Info", "wikipress"); ?>
 										</button>
 									</h2>
-									<div id="<?php echo esc_attr(
-             $info_id,
-         ); ?>" class="accordion-collapse collapse show" aria-labelledby="<?php echo esc_attr($info_heading_id); ?>" data-bs-parent="#<?php echo esc_attr($accordion_id); ?>">
+									<div id="<?php echo esc_attr( $info_id ); ?>" class="accordion-collapse collapse show" aria-labelledby="<?php echo esc_attr($info_heading_id); ?>" data-bs-parent="#<?php echo esc_attr($accordion_id); ?>">
 										<div class="accordion-body p-0">
 											<?php $this->render_form_table_rows($primary_rows); ?>
 										</div>
@@ -899,15 +890,11 @@ class Wikis extends WikiManager {
 								</div>
 								<div class="accordion-item">
 									<h2 class="accordion-header" id="<?php echo esc_attr($settings_heading_id); ?>">
-										<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr(
-              $settings_id,
-          ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr($settings_id); ?>">
+										<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr( $settings_id ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr($settings_id); ?>">
 											<?php esc_html_e("Wiki Settings", "wikipress"); ?>
 										</button>
 									</h2>
-									<div id="<?php echo esc_attr(
-             $settings_id,
-         ); ?>" class="accordion-collapse collapse" aria-labelledby="<?php echo esc_attr($settings_heading_id); ?>" data-bs-parent="#<?php echo esc_attr($accordion_id); ?>">
+									<div id="<?php echo esc_attr( $settings_id ); ?>" class="accordion-collapse collapse" aria-labelledby="<?php echo esc_attr($settings_heading_id); ?>" data-bs-parent="#<?php echo esc_attr($accordion_id); ?>">
 										<div class="accordion-body p-0">
 											<?php $this->render_form_table_rows($settings_rows); ?>
 										</div>
@@ -926,11 +913,14 @@ class Wikis extends WikiManager {
                                         "data-bs-dismiss" => "modal",
                                     ],
                                 ); ?>
-								<?php echo FormFieldHelper::button(FAHelper::faicon("floppy-disk") . " " . __("Save", "wikipress"), [
-            "type" => "submit",
-            "class" => "btn btn-primary",
-            "raw" => true,
-        ]); ?>
+								<?php echo FormFieldHelper::button(
+                                    FAHelper::faicon("floppy-disk") . " " . __("Save", "wikipress"), 
+                                    [
+                                        "type" => "submit",
+                                        "class" => "btn btn-primary",
+                                        "raw" => true,
+                                    ]
+                                ); ?>
 							</div>
 						</div>
 					</form>

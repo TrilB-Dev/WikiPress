@@ -39,6 +39,7 @@ class ComposerStaticInite6f69f8956ab7824cf2c0b2e178a3cb9
         'B' =>
         array (
             'Brain\\Monkey\\' => 13,
+            'Bbsnly\\ChartJs\\' => 15,
         ),
     );
 
@@ -74,6 +75,10 @@ class ComposerStaticInite6f69f8956ab7824cf2c0b2e178a3cb9
         'Brain\\Monkey\\' =>
         array (
             0 => __DIR__ . '/..' . '/brain/monkey/src',
+        ),
+        'Bbsnly\\ChartJs\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/bbsnly/chartjs-php/src',
         ),
     );
 

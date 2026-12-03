@@ -49,6 +49,7 @@ const entries = {
   'admin.wpmedia': './src/Assets/js/admin.wpmedia.js',
   'admin.wiki': './src/Assets/js/admin.wiki.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
+  'admin.chart': './src/Assets/js/admin.chart.js',
 
   'wpoverride': './src/Assets/scss/wpoverride.scss'
 };

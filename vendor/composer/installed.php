@@ -3,7 +3,7 @@
         'name' => 'mrtrilb/wikipress',
         'pretty_version' => 'dev-Master',
         'version' => 'dev-Master',
-        'reference' => '240bb5098c1fe4979c85a99e455f95cb40949066',
+        'reference' => '36c0cdb196d6a4a7c31a56162f1aa72cbcf2f937',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -27,6 +27,15 @@
             'install_path' => __DIR__ . '/../arts/elementor-stubs',
             'aliases' => array(),
             'dev_requirement' => true,
+        ),
+        'bbsnly/chartjs-php' => array(
+            'pretty_version' => 'v5.0.0',
+            'version' => '5.0.0.0',
+            'reference' => 'b334d765d43fbc8dc4fc5791f9461024b278aeed',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../bbsnly/chartjs-php',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'brain/monkey' => array(
             'pretty_version' => '2.8.0',
@@ -103,7 +112,7 @@
         'mrtrilb/wikipress' => array(
             'pretty_version' => 'dev-Master',
             'version' => 'dev-Master',
-            'reference' => '240bb5098c1fe4979c85a99e455f95cb40949066',
+            'reference' => '36c0cdb196d6a4a7c31a56162f1aa72cbcf2f937',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

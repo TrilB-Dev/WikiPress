@@ -14,4 +14,5 @@ return array(
     'DeepCopy\\' => array($vendorDir . '/myclabs/deep-copy/src/DeepCopy'),
     'DataTables\\' => array($vendorDir . '/datatables.net/editor-php'),
     'Brain\\Monkey\\' => array($vendorDir . '/brain/monkey/src'),
+    'Bbsnly\\ChartJs\\' => array($vendorDir . '/bbsnly/chartjs-php/src'),
 );
