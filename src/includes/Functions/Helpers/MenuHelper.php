@@ -185,13 +185,7 @@ final class MenuHelper {
 	 * @return string
 	 */
 	public static function prefix_page_title( string $title, int $page_id ): string {
-		$parent_id = absint( get_post_field( 'post_parent', $page_id ) );
-		if ( $parent_id <= 0 ) {
-			return $title;
-		}
-
-		$parent_name = get_the_title( $parent_id );
-		return '' !== $parent_name ? $parent_name . ' -- ' . $title : $title;
+		return $title;
 	}
 }
 
