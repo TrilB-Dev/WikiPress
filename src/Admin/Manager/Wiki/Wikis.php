@@ -557,12 +557,12 @@ class Wikis extends WikiManager {
 	 * @return array<string,mixed>
 	 */
 	public static function format_wiki_datatable_row(array $row, \WP_Post $wikis, array $request = [], array $config = []): array {
+
 		$author = get_userdata($wikis->post_author);
 		$page_count = PostHelper::count_pages($wikis->ID, "wp_wiki_page", "any", "_wp_wiki_parent");
 
 		$row["checkbox"] = '';
-		$row["name"] =
-			'<div class="fw-semibold">' . esc_html(get_the_title($wikis)) . '</div>';
+		$row["name"] = '<div class="fw-semibold">' . esc_html(get_the_title($wikis)) . '</div>';
 		$row["author"] = esc_html($author ? $author->display_name : __("Unknown owner", "wikipress"));
 		$row["pages"] = (string) $page_count;
 		$row["actions"] =

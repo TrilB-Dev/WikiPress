@@ -807,6 +807,14 @@ final class DataTablesHelper {
                 $row[$key] = self::wp_post_field_value($post, $field, $column["meta_key"]);
             }
             $row = apply_filters("wikipress_datatables_post_row", $row, $post, $request, $config);
+            $dynamic_filters = [
+                "wp_wiki" => "wikipress_datatables_wiki_post_row",
+                "wp_wiki_page" => "wikipress_datatables_wiki_page_post_row",
+            ];
+            $dynamic_filter = $dynamic_filters[$post->post_type] ?? "";
+            if ("" !== $dynamic_filter) {
+                $row = apply_filters($dynamic_filter, $row, $post, $request, $config);
+            }
             $data[] = $row;
         }
 
