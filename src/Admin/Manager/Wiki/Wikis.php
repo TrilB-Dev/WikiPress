@@ -623,32 +623,33 @@ class Wikis extends WikiManager {
 			'" aria-label="' .
 			esc_attr(sprintf(__("Select wiki page %s", "wikipress"), get_the_title($wiki_pages))) .
 			'" />';
-		$row["title"] =
-			'<div class="fw-semibold">' . esc_html(get_the_title($wiki_pages)) . "</div>";
+		$row["title"] = '<div class="fw-semibold">' . esc_html(get_the_title($wiki_pages)) . '</div>';
 		$row["author"] = esc_html($author ? $author->display_name : __("Unknown owner", "wikipress"));
-		$row["date"] =
-			'<div class="small">' . esc_html($date_type) . "<br>" . esc_html($date_value) . "</div>";
+		$row["date"] = '<div class="small">' . esc_html($date_type) . "<br>" . esc_html($date_value) . "</div>";
 		$row["status"] = esc_html(ucfirst($wiki_pages->post_status));
-		$row["actions"] =
-			'<div class="btn-group" role="group" aria-label="' .
-			esc_attr__("Wiki page actions", "wikipress") .
-			'">' .
-			FormFieldHelper::button(FAHelper::faicon("pen-to-square"), [
-				"href" => admin_url("post.php?action=edit&post=" . absint($wiki_pages->ID)),
-				"type" => "button",
-				"class" => "btn btn-outline-secondary btn-sm",
-			]) .
-			FormFieldHelper::button(FAHelper::faicon("trash"), [
-				"type" => "button",
-				"class" => "btn btn-outline-danger btn-sm",
-				"data-bs-toggle" => "modal",
-				"data-bs-target" => "#wikipress-actions-modal",
-				"data-wikipress-action" => "delete-wiki-page",
-				"data-wiki-id" => absint($wiki_pages->post_parent),
-				"data-wiki-page-id" => absint($wiki_pages->ID),
-				"data-wiki-page-title" => get_the_title($wiki_pages),
-				"data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki_page"),
-			]) .
+		$row["actions"] = '<div class="btn-group" role="group" aria-label="' . esc_attr__("Wiki page actions", "wikipress") . '">' .
+			FormFieldHelper::button(
+                FAHelper::faicon("pen-to-square"), 
+                    [
+                    "href" => admin_url("post.php?action=edit&post=" . absint($wiki_pages->ID)),
+                    "type" => "button",
+                    "class" => "btn btn-outline-secondary btn-sm",
+                ]
+            ) .
+			FormFieldHelper::button(
+                FAHelper::faicon("trash"), 
+                [
+                    "type" => "button",
+                    "class" => "btn btn-outline-danger btn-sm",
+                    "data-bs-toggle" => "modal",
+                    "data-bs-target" => "#wikipress-actions-modal",
+                    "data-wikipress-action" => "delete-wiki-page",
+                    "data-wiki-id" => absint($wiki_pages->post_parent),
+                    "data-wiki-page-id" => absint($wiki_pages->ID),
+                    "data-wiki-page-title" => get_the_title($wiki_pages),
+                    "data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki_page"),
+                ]
+            ) .
 			"</div>";
 		return $row;
 	}
