@@ -74,9 +74,9 @@ final class Taxonomies {
         }
 
         return Taxonomy::create("wp_wiki_category", [
-            "name" => __("Categories", "wikipress"),
-            "singular_name" => __("Category", "wikipress"),
-            "description" => __("Categories used to organize mods.", "wikipress"),
+            "name" => __("Wiki Categories", "wikipress"),
+            "singular_name" => __("Wiki Category", "wikipress"),
+            "description" => __("Categories used to organize wikis.", "wikipress"),
             "post_type" => ["wp_wiki"],
             "hierarchical" => true,
             "public" => true,
@@ -101,9 +101,9 @@ final class Taxonomies {
         }
 
         return Taxonomy::create("wp_wiki_tag", [
-            "name" => __("Tags", "wikipress"),
-            "singular_name" => __("Tag", "wikipress"),
-            "description" => __("Tags used to describe mods.", "wikipress"),
+            "name" => __("Wiki Tags", "wikipress"),
+            "singular_name" => __("Wiki Tag", "wikipress"),
+            "description" => __("Tags used to describe wikis.", "wikipress"),
             "post_type" => ["wp_wiki"],
             "hierarchical" => false,
             "public" => true,
