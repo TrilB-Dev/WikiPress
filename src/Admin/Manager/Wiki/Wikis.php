@@ -447,32 +447,106 @@ class Wikis extends WikiManager {
             ],
             [],
             [
-                "class" => "table table-hover align-middle mb-0",
-                "action" => "wikipress_wikis_table",
-                "source" => "post",
-                "post_type" => "wp_wiki",
-                "post_status" => "any",
-                "nonce_action" => "wikipress_wikis_table",
-                "nonce_name" => "nonce",
-                "capability" => "wikipress_manager_wiki_view",
-                "query_args" => [
-                    "orderby" => "title",
-                    "order" => "ASC",
-                ],
-                "serverSide" => true,
-                "processing" => true,
-                "responsive" => true,
-                "pageLength" => 25,
-                "lengthMenu" => [10, 25, 50, 100],
-                "order" => [[1, "asc"]],
-                "checkboxSelection" => true,
-                "attributes" => ["aria-label" => __("Wikis table", "wikipress")],
-                "row_callback" => [self::class, "format_wiki_datatable_row"],
+                'class' => 'table align-middle mb-0',
+                'action' => 'wikipress_wikis_table',
+                'source' => 'post',
+                'serverSide' => true,
+                'nonce_action' => 'wikipress_wikis_table',
+                'nonce_name' => 'nonce',
+                'capability' => 'wikipress_manager_wiki_view',
+                'post_type' => 'wp_wiki',
+                'post_status' => 'any',
+                'meta_search_keys' => array( '_wp_wiki_logo', '_wp_wiki_navigation_position', '_wp_wiki_internal_wiki', '_wp_wiki_permalink_override', '_wp_wiki_permalink', '_wp_nav_menu_location', '_wp_nav_menu_id' ),
+                'query_args' => array(
+                    'orderby' => 'title',
+                    'order' => 'ASC',
+                ),
+                'processing' => true,
+                'pageLength' => 25,
+                'lengthMenu' => array( 10, 25, 50, 100 ),
+                'order' => array( array( 0, 'asc' ) ),
+                'responsive' => true,
+                'checkboxSelection' => true,
             ],
         );
         echo "</div></div>";
     }
-
+    /**
+     * Render the wiki page table.
+     *
+     * @param array $wikis Wiki posts.
+     * @return void
+     * @since 1.0.0
+     */
+    private function render_wiki_page_table(array $wiki_pages): void {
+        $wiki_id = absint($_GET["wiki_id"] ?? ($_GET["wiki"] ?? 0));
+        echo DataTablesHelper::table(
+            "wikipress-wiki-pages-table",
+            array(
+                array(
+                    "field" => "checkbox",
+                    "title" => "",
+                    "className" => "text-center",
+                    "searchable" => false,
+                    "orderable" => false,
+                ),
+                array(
+					"field" => "title", 
+					"title" => __("Title", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				),
+                array(
+					"field" => "author", 
+					"title" => __("Author", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				),
+                array(
+                    "field" => "date",
+                    "title" => __("Date", "wikipress"),
+                    "className" => "text-secondary",
+                ),
+                array(
+					"field" => "status", 
+					"title" => __("Status", "wikipress"),
+					"orderable" => true,
+					"searchable" => true,
+				),
+                array(
+                    "field" => "actions",
+                    "title" => __("Actions", "wikipress"),
+                    "className" => "text-end",
+                    "orderable" => false,
+                    "searchable" => false,
+                ),
+            ),
+            array(),
+            array(
+                'class' => 'table align-middle mb-0',
+                'action' => 'wikipress_wiki_pages_table',
+                'source' => 'post',
+                'serverSide' => true,
+                'nonce_action' => 'wikipress_wiki_pages_table',
+                'nonce_name' => 'nonce',
+                'capability' => 'wikipress_manager_wiki_page_view',
+                'post_type' => 'wp_wiki_page',
+                'post_status' => 'any',
+                'meta_search_keys' => array( '_wp_wiki_logo', '_wp_wiki_navigation_position', '_wp_wiki_internal_wiki', '_wp_wiki_permalink_override', '_wp_wiki_permalink', '_wp_nav_menu_location', '_wp_nav_menu_id' ),
+                'query_args' => array(
+                    'orderby' => 'title',
+                    'order' => 'ASC',
+                ),
+                'processing' => true,
+                'pageLength' => 25,
+                'lengthMenu' => array( 10, 25, 50, 100 ),
+                'order' => array( array( 0, 'asc' ) ),
+                'responsive' => true,
+                'checkboxSelection' => true,
+            ),
+        );
+        echo "</div></div>";
+    }
 	/**
 	 * Format a wiki DataTables row.
 	 *
@@ -577,83 +651,6 @@ class Wikis extends WikiManager {
 			"</div>";
 		return $row;
 	}
-
-    /**
-     * Render the wiki page table.
-     *
-     * @param array $wikis Wiki posts.
-     * @return void
-     * @since 1.0.0
-     */
-    private function render_wiki_page_table(array $wiki_pages): void {
-        $wiki_id = absint($_GET["wiki_id"] ?? ($_GET["wiki"] ?? 0));
-        echo DataTablesHelper::table(
-            "wikipress-wiki-pages-table",
-            array(
-                array(
-                    "field" => "checkbox",
-                    "title" => "",
-                    "className" => "text-center",
-                    "searchable" => false,
-                    "orderable" => false,
-                ),
-                array(
-					"field" => "title", 
-					"title" => __("Title", "wikipress"),
-					"orderable" => true,
-					"searchable" => true,
-				),
-                array(
-					"field" => "author", 
-					"title" => __("Author", "wikipress"),
-					"orderable" => true,
-					"searchable" => true,
-				),
-                array(
-                    "field" => "date",
-                    "title" => __("Date", "wikipress"),
-                    "className" => "text-secondary",
-                ),
-                array(
-					"field" => "status", 
-					"title" => __("Status", "wikipress"),
-					"orderable" => true,
-					"searchable" => true,
-				),
-                array(
-                    "field" => "actions",
-                    "title" => __("Actions", "wikipress"),
-                    "className" => "text-end",
-                    "orderable" => false,
-                    "searchable" => false,
-                ),
-            ),
-            array(),
-            array(
-                'class' => 'table align-middle mb-0',
-                'action' => 'wikipress_wiki_pages_table',
-                'source' => 'post',
-                'serverSide' => true,
-                'nonce_action' => 'wikipress_wiki_pages_table',
-                'nonce_name' => 'nonce',
-                'capability' => 'wikipress_manager_wiki_page_view',
-                'post_type' => 'wp_wiki_page',
-                'post_status' => 'any',
-                'meta_search_keys' => array( '_wp_wiki_logo', '_wp_wiki_navigation_position', '_wp_wiki_internal_wiki', '_wp_wiki_permalink_override', '_wp_wiki_permalink', '_wp_nav_menu_location', '_wp_nav_menu_id' ),
-                'query_args' => array(
-                    'orderby' => 'title',
-                    'order' => 'ASC',
-                ),
-                'processing' => true,
-                'pageLength' => 25,
-                'lengthMenu' => array( 10, 25, 50, 100 ),
-                'order' => array( array( 0, 'asc' ) ),
-                'responsive' => true,
-                'checkboxSelection' => true,
-            ),
-        );
-        echo "</div></div>";
-    }
 
     /**
      * Render the modal for creating or editing a wiki.

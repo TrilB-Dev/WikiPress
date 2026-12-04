@@ -107,6 +107,21 @@ class WikiManager extends Manager {
         add_action("admin_post_wikipress_save_categories", [$this->functions_wiki, "save_categories"]);
         add_action("admin_post_wikipress_delete_categories", [$this->functions_wiki, "delete_categories"]);
     }
+    public function register_datatables(): void {
+        DataTablesHelper::register_ajax_endpoint();
+        add_filter(
+            "wikipress_datatables_wiki_post_row",
+            ["\WikiPress\Admin\Manager\Wiki\Wikis", "format_wiki_datatable_row"],
+            10,
+            4,
+        );
+        add_filter(
+            "wikipress_datatables_wiki_page_post_row",
+            ["\WikiPress\Admin\Manager\Wiki\Wikis", "format_wiki_page_datatable_row"],
+            10,
+            4,
+        );
+    }
     /**
      * Register the assets for the mod manager.
      *
