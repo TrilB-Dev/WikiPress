@@ -33,13 +33,10 @@ const entries = {
     './src/Assets/js/bootstrap.js',
     './src/Assets/scss/bootstrap.scss',
   ],
+
   'admin.ui': [
     './src/Assets/js/admin.ui.js',
-    './src/Assets/scss/admin.ui.scss',
-  ],
-  'admin.datatables': [
-    './src/Assets/js/admin.datatables.js',
-    './src/Assets/scss/admin.datatables.scss',
+    './src/Assets/scss/admin.ui.scss'
   ],
   'admin.dashboard': './src/Assets/js/admin.dashboard.js',
   'admin.page': './src/Assets/js/admin.page.js',
@@ -50,8 +47,12 @@ const entries = {
   'admin.wiki': './src/Assets/js/admin.wiki.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
   'admin.chart': './src/Assets/js/admin.chart.js',
+  'admin.datatables': [
+    './src/Assets/js/admin.datatables.js',
+    './src/Assets/scss/admin.datatables.scss',
+  ],
 
-  'wpoverride': './src/Assets/scss/wpoverride.scss',
+  'wpoverride': './src/Assets/scss/wpoverride.scss'
 };
 
 const fontAwesomeEntries = {
@@ -61,7 +62,7 @@ const fontAwesomeEntries = {
   ],
   'admin.plugins.fontawesome': [
     './src/Includes/Plugins/FontAwesome/Assets/js/admin.plugins.fontawesome.js',
-  ],
+  ]
 };
 const tinyMCEEntries = {
   'tinyMCE': [
@@ -69,15 +70,10 @@ const tinyMCEEntries = {
     './src/Includes/Plugins/TinyMCE/Assets/scss/tinymce.scss',
   ],
 };
-const gutenburgEntries = {
-  'admin.gutenburg': [
-    './src/Includes/Plugins/Gutenburg/Assets/js/admin.gutenburg.js',
-  ],
-};
 
 const jsDirectory = path.resolve(__dirname, 'src/Assets/js');
 fs.readdirSync(jsDirectory)
-  .filter((file) => /^admin\.[^.]+\.js$/.test(file) && !['admin.ui.js', 'admin.datatables.js'].includes(file))
+  .filter((file) => /^admin\.[^.]+\.js$/.test(file) && file !== 'admin.ui.js' && file !== 'admin.datatables.js')
   .forEach((file) => {
     const page = file.match(/^admin\.([^.]+)\.js$/)[1];
     const entry = [`./src/Assets/js/${file}`];
@@ -93,13 +89,7 @@ const shared = {
         test: /\.scss$/,
         use: [
           MiniCssExtractPlugin.loader,
-          {
-            loader: 'css-loader',
-            options: {
-              url: false,
-              import: false,
-            },
-          },
+          'css-loader',
           {
             loader: 'sass-loader',
             options: {
@@ -114,16 +104,7 @@ const shared = {
       },
       {
         test: /\.css$/,
-        use: [
-          MiniCssExtractPlugin.loader,
-          {
-            loader: 'css-loader',
-            options: {
-              url: false,
-              import: false,
-            },
-          },
-        ],
+        use: [MiniCssExtractPlugin.loader, 'css-loader'],
       },
       {
         test: /\.js$/,
@@ -168,6 +149,18 @@ module.exports = [
   },
   {
     ...shared,
+    entry: entries,
+    output: {
+      path: path.resolve(__dirname, 'src/Assets/dist'),
+      filename: 'js/[name].js',
+      clean: false,
+    },
+    plugins: [
+      new MiniCssExtractPlugin({ filename: 'css/[name].css' }),
+    ],
+  },
+  {
+    ...shared,
     entry: fontAwesomeEntries,
     output: {
       path: path.resolve(__dirname, 'src/Includes/Plugins/FontAwesome/Assets/dist'),
@@ -183,18 +176,6 @@ module.exports = [
     entry: tinyMCEEntries,
     output: {
       path: path.resolve(__dirname, 'src/Includes/Plugins/TinyMCE/Assets/dist'),
-      filename: 'js/[name].js',
-      clean: true,
-    },
-    plugins: [
-      new MiniCssExtractPlugin({ filename: 'css/[name].css' }),
-    ],
-  },
-  {
-    ...shared,
-    entry: gutenburgEntries,
-    output: {
-      path: path.resolve(__dirname, 'src/Includes/Plugins/Gutenburg/Assets/dist'),
       filename: 'js/[name].js',
       clean: true,
     },

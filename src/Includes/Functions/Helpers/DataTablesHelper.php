@@ -101,6 +101,11 @@ final class DataTablesHelper {
                                 ),
                             )
                             : [],
+                    "query_args" =>
+                        isset($request["wikipress_datatables_query_args"]) &&
+                        is_array($request["wikipress_datatables_query_args"])
+                            ? $request["wikipress_datatables_query_args"]
+                            : [],
                     "columns" =>
                         isset($request["wikipress_datatables_columns"]) &&
                         is_array($request["wikipress_datatables_columns"])
@@ -246,29 +251,21 @@ final class DataTablesHelper {
             self::register_ajax(
                 $action,
                 static function (array $request) use ($server_config): array {
-                    $table_id = sanitize_html_class(
-                        (string) ($request["table_id"] ?? ($server_config["table_id"] ?? "")),
-                    );
-                    $stored_config = "" !== $table_id
-                        ? (self::$table_configs[$table_id] ?? [])
-                        : [];
-                    $effective_config = array_merge($server_config, $stored_config);
-
                     $resolved_config = [
                         "source" => SanitizationHelper::key(
-                            (string) ($request["wikipress_datatables_source"] ?? ($effective_config["source"] ?? "")),
+                            (string) ($request["wikipress_datatables_source"] ?? ($server_config["source"] ?? "")),
                         ),
                         "taxonomy" => SanitizationHelper::key(
-                            (string) ($request["wikipress_datatables_taxonomy"] ?? ($effective_config["taxonomy"] ?? "")),
+                            (string) ($request["wikipress_datatables_taxonomy"] ?? ($server_config["taxonomy"] ?? "")),
                         ),
                         "post_type" => SanitizationHelper::key(
                             (string) ($request["wikipress_datatables_post_type"] ??
-                            ($effective_config["post_type"] ?? "")),
+                                ($server_config["post_type"] ?? "")),
                             "post",
                         ),
                         "post_status" => SanitizationHelper::key(
                             (string) ($request["wikipress_datatables_post_status"] ??
-                            ($effective_config["post_status"] ?? "publish")),
+                                ($server_config["post_status"] ?? "publish")),
                             "publish",
                         ),
                         "hide_empty" => "1" === (string) ($request["wikipress_datatables_hide_empty"] ?? ""),
@@ -276,25 +273,24 @@ final class DataTablesHelper {
                             isset($request["wikipress_datatables_meta_search_keys"]) &&
                             is_array($request["wikipress_datatables_meta_search_keys"])
                                 ? array_values($request["wikipress_datatables_meta_search_keys"])
-                            : (array) ($effective_config["meta_search_keys"] ?? []),
+                                : (array) ($server_config["meta_search_keys"] ?? []),
                         "columns" =>
                             isset($request["wikipress_datatables_columns"]) &&
                             is_array($request["wikipress_datatables_columns"])
                                 ? array_values($request["wikipress_datatables_columns"])
-                            : (array) ($effective_config["columns"] ?? []),
+                                : (array) ($server_config["columns"] ?? []),
                         "nonce_action" =>
                             (string) ($request["wikipress_datatables_nonce_action"] ??
-                            ($effective_config["nonce_action"] ?? "")),
+                                ($server_config["nonce_action"] ?? "")),
                         "nonce_name" =>
                             (string) ($request["wikipress_datatables_nonce_name"] ??
-                            ($effective_config["nonce_name"] ?? "nonce")),
+                                ($server_config["nonce_name"] ?? "nonce")),
                         "capability" =>
                             (string) ($request["wikipress_datatables_capability"] ??
-                            ($effective_config["capability"] ?? "")),
-                        "query_args" => (array) ($effective_config["query_args"] ?? []),
-                        "row_callback" => $effective_config["row_callback"] ?? null,
-                        "meta_search_keys" => (array) ($effective_config["meta_search_keys"] ?? []),
-                        "table_id" => $table_id,
+                                ($server_config["capability"] ?? "")),
+                        "table_id" => sanitize_html_class(
+                            (string) ($request["table_id"] ?? ($server_config["table_id"] ?? "")),
+                        ),
                     ];
                     return self::server_response($resolved_config, $request);
                 },
@@ -317,6 +313,7 @@ final class DataTablesHelper {
                     "wikipress_datatables_post_status" => (string) ($options["post_status"] ?? ""),
                     "wikipress_datatables_hide_empty" => !empty($options["hide_empty"]) ? "1" : "",
                     "wikipress_datatables_meta_search_keys" => (array) ($options["meta_search_keys"] ?? []),
+                    "wikipress_datatables_query_args" => (array) ($options["query_args"] ?? []),
                     "wikipress_datatables_columns" => $columns,
                     "wikipress_datatables_nonce_action" => $nonce_action,
                     "wikipress_datatables_nonce_name" => $nonce_name,
@@ -545,45 +542,13 @@ final class DataTablesHelper {
                     wp_send_json_error(["message" => __("Security validation failed.", "wikipress")], 403);
                 }
             }
-            if (
-                "" !== $capability &&
-                !current_user_can("manage_options") &&
-                !current_user_can($capability)
-            ) {
+            if ("" !== $capability && !current_user_can($capability)) {
                 wp_send_json_error(["message" => __("You are not authorized.", "wikipress")], 403);
             }
 
-            try {
-                $result = call_user_func($handler, $_REQUEST);
-            } catch (\Throwable $error) {
-                wp_send_json_error(
-                    [
-                        "message" => $error->getMessage(),
-                        "file" => basename($error->getFile()),
-                        "line" => $error->getLine(),
-                        "table_id" => sanitize_html_class(
-                            (string) ($_REQUEST["table_id"] ?? "")
-                        ),
-                    ],
-                    500
-                );
-            }
+            $result = call_user_func($handler, $_REQUEST);
             if (is_wp_error($result)) {
-                wp_send_json_error(
-                    [
-                        "message" => $result->get_error_message(),
-                        "table_id" => sanitize_html_class(
-                            (string) ($_REQUEST["table_id"] ?? "")
-                        ),
-                        "source" => SanitizationHelper::key(
-                            (string) ($_REQUEST["wikipress_datatables_source"] ?? "")
-                        ),
-                        "post_type" => SanitizationHelper::key(
-                            (string) ($_REQUEST["wikipress_datatables_post_type"] ?? "")
-                        ),
-                    ],
-                    400
-                );
+                wp_send_json_error(["message" => $result->get_error_message()], 400);
             }
             if (is_array($result)) {
                 wp_send_json($result);
@@ -841,9 +806,7 @@ final class DataTablesHelper {
                 $key = (string) $column["data"];
                 $row[$key] = self::wp_post_field_value($post, $field, $column["meta_key"]);
             }
-            if (isset($config["row_callback"]) && is_callable($config["row_callback"])) {
-                $row = call_user_func($config["row_callback"], $row, $post, $request);
-            }
+            $row = apply_filters("wikipress_datatables_post_row", $row, $post, $request, $config);
             $data[] = $row;
         }
 
@@ -969,9 +932,7 @@ final class DataTablesHelper {
                 $key = (string) $column["data"];
                 $row[$key] = self::wp_term_field_value($term, $field, $column["meta_key"]);
             }
-            if (isset($config["row_callback"]) && is_callable($config["row_callback"])) {
-                $row = call_user_func($config["row_callback"], $row, $term, $request);
-            }
+            $row = apply_filters("wikipress_datatables_taxonomy_row", $row, $term, $request, $config);
             $data[] = $row;
         }
 
