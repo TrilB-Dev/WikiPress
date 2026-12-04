@@ -76,6 +76,12 @@ class WikiManager extends Manager {
          */
         $this->register_actions();
         /**
+         * Register the DataTables filters for wiki and wiki page rows.
+         *
+         * @since 1.0.0
+         */
+        $this->register_datatables();
+        /**
          * Register the assets for the Mod Manager.
          *
          * When the plugin bootstrap has not yet defined the asset URL constant,
@@ -107,6 +113,12 @@ class WikiManager extends Manager {
         add_action("admin_post_wikipress_save_categories", [$this->functions_wiki, "save_categories"]);
         add_action("admin_post_wikipress_delete_categories", [$this->functions_wiki, "delete_categories"]);
     }
+    /**
+     * Register the DataTables filters for wiki and wiki page rows.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function register_datatables(): void {
         DataTablesHelper::register_ajax_endpoint();
         add_filter(
