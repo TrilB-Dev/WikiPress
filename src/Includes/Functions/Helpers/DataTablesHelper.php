@@ -553,7 +553,21 @@ final class DataTablesHelper {
                 wp_send_json_error(["message" => __("You are not authorized.", "wikipress")], 403);
             }
 
-            $result = call_user_func($handler, $_REQUEST);
+            try {
+                $result = call_user_func($handler, $_REQUEST);
+            } catch (\Throwable $error) {
+                wp_send_json_error(
+                    [
+                        "message" => $error->getMessage(),
+                        "file" => basename($error->getFile()),
+                        "line" => $error->getLine(),
+                        "table_id" => sanitize_html_class(
+                            (string) ($_REQUEST["table_id"] ?? "")
+                        ),
+                    ],
+                    500
+                );
+            }
             if (is_wp_error($result)) {
                 wp_send_json_error(
                     [
