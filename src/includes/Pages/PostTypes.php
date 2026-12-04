@@ -34,7 +34,8 @@ final class PostTypes {
      */
     public static function wiki_posttype(): bool {
         return PostType::create("wp_wiki", [
-            "label" => __("Wiki", "wikipress"),
+            "name" => __("Wikis", "wikipress"),
+            "singular_name" => __("Wiki", "wikipress"),
             "description" => __("Wikis managed by WikiPress.", "wikipress"),
             "supports" => ["title", "excerpt", "thumbnail", "author", "revisions", "custom-fields"],
             "taxonomies" => ["wp_wiki_category", "wp_wiki_tag"],
@@ -103,7 +104,8 @@ final class PostTypes {
      */
     public static function wiki_page_posttype(): bool {
         return PostType::create("wp_wiki_page", [
-            "label" => __("Wiki Page", "wikipress"),
+            "name" => __("Wiki Pages", "wikipress"),
+            "singular_name" => __("Wiki Page", "wikipress"),
             "description" => __("Wiki page manager for WikiPress.", "wikipress"),
             "supports" => [
                 "title",

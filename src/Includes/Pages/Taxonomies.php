@@ -74,7 +74,8 @@ final class Taxonomies {
         }
 
         return Taxonomy::create("wp_wiki_category", [
-            "label" => __("Categories", "wikipress"),
+            "name" => __("Categories", "wikipress"),
+            "singular_name" => __("Category", "wikipress"),
             "description" => __("Categories used to organize mods.", "wikipress"),
             "post_type" => ["wp_wiki"],
             "hierarchical" => true,
@@ -100,7 +101,8 @@ final class Taxonomies {
         }
 
         return Taxonomy::create("wp_wiki_tag", [
-            "label" => __("Tags", "wikipress"),
+            "name" => __("Tags", "wikipress"),
+            "singular_name" => __("Tag", "wikipress"),
             "description" => __("Tags used to describe mods.", "wikipress"),
             "post_type" => ["wp_wiki"],
             "hierarchical" => false,
@@ -125,7 +127,8 @@ final class Taxonomies {
         }
 
         return Taxonomy::create("wp_wiki_page_category", [
-            "label" => __("Wiki Page Categories", "wikipress"),
+            "name" => __("Wiki Page Categories", "wikipress"),
+            "singular_name" => __("Wiki Page Category", "wikipress"),
             "description" => __("Categories used to organize wiki pages.", "wikipress"),
             "post_type" => ["wp_wiki_page"],
             "hierarchical" => true,
@@ -150,7 +153,8 @@ final class Taxonomies {
         }
 
         return Taxonomy::create("wp_wiki_page_tag", [
-            "label" => __("Wiki Page Tags", "wikipress"),
+            "name" => __("Wiki Page Tags", "wikipress"),
+            "singular_name" => __("Wiki Page Tag", "wikipress"),
             "description" => __("Tags used to describe wiki pages.", "wikipress"),
             "post_type" => ["wp_wiki_page"],
             "hierarchical" => false,
