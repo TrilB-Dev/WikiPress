@@ -474,7 +474,7 @@ class Wikis extends WikiManager {
     /**
      * Render the wiki page table.
      *
-     * @param array $wikis Wiki posts.
+     * @param array $wiki_pages Wiki posts.
      * @return void
      * @since 1.0.0
      */
@@ -551,49 +551,50 @@ class Wikis extends WikiManager {
 	 * Format a wiki DataTables row.
 	 *
 	 * @param array<string,mixed> $row   DataTables row.
-	 * @param \WP_Post            $wiki  Wiki post.
+	 * @param \WP_Post            $wikis  Wiki post.
 	 * @param array<string,mixed> $request DataTables request.
 	 * @param array<string,mixed> $config Table configuration.
 	 * @return array<string,mixed>
 	 */
-	public static function format_wiki_datatable_row(array $row, \WP_Post $wiki, array $request = [], array $config = []): array {
-		$author = get_userdata($wiki->post_author);
-		$page_count = PostHelper::count_pages($wiki->ID, "wp_wiki_page", "any", "_wp_wiki_parent");
+	public static function format_wiki_datatable_row(array $row, \WP_Post $wikis, array $request = [], array $config = []): array {
+		$author = get_userdata($wikis->post_author);
+		$page_count = PostHelper::count_pages($wikis->ID, "wp_wiki_page", "any", "_wp_wiki_parent");
 
-		$row["checkbox"] =
-			'<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="wiki_ids[]" value="' .
-			esc_attr((string) $wiki->ID) .
-			'" aria-label="' .
-			esc_attr(sprintf(__("Select wiki %s", "wikipress"), get_the_title($wiki))) .
-			'" />';
+		$row["checkbox"] = '';
 		$row["name"] =
-			'<div class="fw-semibold">' . esc_html(get_the_title($wiki)) .
-			'</div><div class="small text-secondary">' . esc_html($wiki->post_name) . "</div>";
+			'<div class="fw-semibold">' . esc_html(get_the_title($wikis)) . '</div>';
 		$row["author"] = esc_html($author ? $author->display_name : __("Unknown owner", "wikipress"));
 		$row["pages"] = (string) $page_count;
 		$row["actions"] =
 			'<div class="btn-group" role="group" aria-label="' . esc_attr__("Wiki actions", "wikipress") . '">' .
-			FormFieldHelper::button(FAHelper::faicon("pen-to-square"), [
-				"href" => admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table&wiki_id=" . absint($wiki->ID)),
-				"type" => "button",
-				"class" => "btn btn-outline-secondary btn-sm",
-			]) .
-			FormFieldHelper::button(FAHelper::faicon("file-lines"), [
-				"href" => admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wiki-pages&wiki=" . absint($wiki->ID)),
-				"type" => "button",
-				"class" => "btn btn-outline-secondary btn-sm",
-			]) .
-			FormFieldHelper::button(FAHelper::faicon("trash"), [
-				"type" => "button",
-				"class" => "btn btn-outline-danger btn-sm",
-				"data-bs-toggle" => "modal",
-				"data-bs-target" => "#wikipress-actions-modal",
-				"data-wikipress-action" => "delete-wiki",
-				"data-wiki-id" => absint($wiki->ID),
-				"data-wiki-title" => get_the_title($wiki),
-				"data-wiki-pages-count" => $page_count,
-				"data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki"),
-			]) .
+			FormFieldHelper::button(
+                FAHelper::faicon("pen-to-square"), 
+                [
+                    "href" => admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wikis&view=table&wiki_id=" . absint($wikis->ID)),
+                    "type" => "button",
+                    "class" => "btn btn-outline-secondary btn-sm",
+                ]
+            ) .
+			FormFieldHelper::button(
+                FAHelper::faicon("file-lines"), [
+                    "href" => admin_url("admin.php?page=wikipress&group=wiki-manager&tab=wiki-pages&wiki=" . absint($wikis->ID)),
+                    "type" => "button",
+                    "class" => "btn btn-outline-secondary btn-sm",
+                ]
+            ) .
+			FormFieldHelper::button(
+                FAHelper::faicon("trash"), [
+                    "type" => "button",
+                    "class" => "btn btn-outline-danger btn-sm",
+                    "data-bs-toggle" => "modal",
+                    "data-bs-target" => "#wikipress-actions-modal",
+                    "data-wikipress-action" => "delete-wiki",
+                    "data-wiki-id" => absint($wikis->ID),
+                    "data-wiki-title" => get_the_title($wikis),
+                    "data-wiki-pages-count" => $page_count,
+                    "data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki"),
+                ]
+            ) .
 			"</div>";
 		return $row;
 	}
@@ -602,15 +603,15 @@ class Wikis extends WikiManager {
 	 * Format a wiki-page DataTables row.
 	 *
 	 * @param array<string,mixed> $row       DataTables row.
-	 * @param \WP_Post            $wiki_page Wiki page post.
+	 * @param \WP_Post            $wiki_pages Wiki page post.
 	 * @param array<string,mixed> $request  DataTables request.
 	 * @param array<string,mixed> $config   Table configuration.
 	 * @return array<string,mixed>
 	 */
-	public static function format_wiki_page_datatable_row(array $row, \WP_Post $wiki_page, array $request = [], array $config = []): array {
-		$author = get_userdata($wiki_page->post_author);
-		$published = get_the_date("", $wiki_page);
-		$modified = get_the_modified_date("", $wiki_page);
+	public static function format_wiki_page_datatable_row(array $row, \WP_Post $wiki_pages, array $request = [], array $config = []): array {
+		$author = get_userdata($wiki_pages->post_author);
+		$published = get_the_date("", $wiki_pages);
+		$modified = get_the_modified_date("", $wiki_pages);
 		$date_type = $modified === $published
 			? __("Published", "wikipress")
 			: __("Last Modified", "wikipress");
@@ -618,22 +619,22 @@ class Wikis extends WikiManager {
 
 		$row["checkbox"] =
 			'<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="wiki_page_ids[]" value="' .
-			esc_attr((string) $wiki_page->ID) .
+			esc_attr((string) $wiki_pages->ID) .
 			'" aria-label="' .
-			esc_attr(sprintf(__("Select wiki page %s", "wikipress"), get_the_title($wiki_page))) .
+			esc_attr(sprintf(__("Select wiki page %s", "wikipress"), get_the_title($wiki_pages))) .
 			'" />';
 		$row["title"] =
-			'<div class="fw-semibold">' . esc_html(get_the_title($wiki_page)) . "</div>";
+			'<div class="fw-semibold">' . esc_html(get_the_title($wiki_pages)) . "</div>";
 		$row["author"] = esc_html($author ? $author->display_name : __("Unknown owner", "wikipress"));
 		$row["date"] =
 			'<div class="small">' . esc_html($date_type) . "<br>" . esc_html($date_value) . "</div>";
-		$row["status"] = esc_html(ucfirst($wiki_page->post_status));
+		$row["status"] = esc_html(ucfirst($wiki_pages->post_status));
 		$row["actions"] =
 			'<div class="btn-group" role="group" aria-label="' .
 			esc_attr__("Wiki page actions", "wikipress") .
 			'">' .
 			FormFieldHelper::button(FAHelper::faicon("pen-to-square"), [
-				"href" => admin_url("post.php?action=edit&post=" . absint($wiki_page->ID)),
+				"href" => admin_url("post.php?action=edit&post=" . absint($wiki_pages->ID)),
 				"type" => "button",
 				"class" => "btn btn-outline-secondary btn-sm",
 			]) .
@@ -643,9 +644,9 @@ class Wikis extends WikiManager {
 				"data-bs-toggle" => "modal",
 				"data-bs-target" => "#wikipress-actions-modal",
 				"data-wikipress-action" => "delete-wiki-page",
-				"data-wiki-id" => absint($wiki_page->post_parent),
-				"data-wiki-page-id" => absint($wiki_page->ID),
-				"data-wiki-page-title" => get_the_title($wiki_page),
+				"data-wiki-id" => absint($wiki_pages->post_parent),
+				"data-wiki-page-id" => absint($wiki_pages->ID),
+				"data-wiki-page-title" => get_the_title($wiki_pages),
 				"data-wiki-nonce" => wp_create_nonce("wikipress_delete_wiki_page"),
 			]) .
 			"</div>";
