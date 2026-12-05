@@ -100,6 +100,28 @@ final class SettingsGeneral {
 					<tr>
 						<th scope="row">
 							<?php echo FormFieldHelper::label(
+								'wikipress-root-slug',
+								__( 'WikiPress Root Slug', 'wikipress' ),
+								[
+									'description' => __( 'The URL slug for the WikiPress root.', 'wikipress' ),
+									'tooltip' => __( 'Use lowercase letters, numbers, and hyphens for the most reliable URLs.', 'wikipress' ),
+								]
+							); ?>
+						</th>
+						<td>
+							<?php echo FormFieldHelper::text_input(
+								'wikipress_general[root_slug]',
+								$root_slug,
+								[
+									'id' => 'wikipress-root-slug',
+									'class' => 'w-100',
+								]
+							); ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<?php echo FormFieldHelper::label(
 								'wikipress-general-wiki-page',
 								__( 'Wiki Page', 'wikipress' ),
 								array(
@@ -117,28 +139,6 @@ final class SettingsGeneral {
 									'id' => 'wikipress-general-wiki-page',
 									'live_search' => true,
 								)
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'wikipress-root-slug', 
-								__( 'WikiPress Root Slug', 'wikipress' ), 
-								[
-									'description' => __( 'The URL slug for the WikiPress root.', 'wikipress' ),
-									'tooltip' => __( 'Use lowercase letters, numbers, and hyphens for the most reliable URLs.', 'wikipress' ),
-								] 
-							); ?>
-						</th>
-						<td>
-							<?php echo FormFieldHelper::text_input( 
-								'wikipress_general[root_slug]', 
-								$root_slug, 
-								[ 
-									'id' => 'wikipress-root-slug',
-									'class' => 'w-100',
-								] 
 							); ?>
 						</td>
 					</tr>

@@ -297,11 +297,40 @@ final class FunctionsSettings {
         $archive_title = $input['archive_title'] ?? '';
         $archive_description = $input['archive_description'] ?? '';
         $root_slug = $input['root_slug'] ?? '';
+        $wiki_page = isset( $input['wiki_page'] ) ? sanitize_text_field( wp_unslash( $input['wiki_page'] ) ) : '';
         $category_slug = $input['category_slug'] ?? '';
         $tag_slug = $input['tag_slug'] ?? '';
         $permalink = $input['permalink'] ?? '';
         $enable_schema = ! empty( $input['enable_schema'] );
         $rewrite_changed = false;
+
+        if ( 'create:wiki' === $wiki_page ) {
+            $root_name = sanitize_text_field( $root_name );
+            $root_slug = sanitize_title( $root_slug );
+            $page_title = '' !== $root_name ? $root_name : __( 'WikiPress', 'wikipress' );
+            $page_slug = '' !== $root_slug ? $root_slug : 'wikipress';
+            $existing_page = get_page_by_path( $page_slug, OBJECT, 'page' );
+
+            if ( $existing_page instanceof \WP_Post ) {
+                $wiki_page = (string) $existing_page->ID;
+            } else {
+                $created_page = wp_insert_post(
+                    array(
+                        'post_type'    => 'page',
+                        'post_title'   => $page_title,
+                        'post_name'    => $page_slug,
+                        'post_content' => '[wikipress]',
+                        'post_status'  => 'publish',
+                    ),
+                    true
+                );
+                $wiki_page = ! is_wp_error( $created_page ) ? (string) absint( $created_page ) : '';
+            }
+        } elseif ( is_numeric( $wiki_page ) ) {
+            $wiki_page = (string) absint( $wiki_page );
+        } else {
+            $wiki_page = '';
+        }
 
         if ( $rewrite_changed ) {
             flush_rewrite_rules();
@@ -313,6 +342,7 @@ final class FunctionsSettings {
             'archive_title' => sanitize_text_field( $archive_title ),
             'archive_description' => sanitize_textarea_field( $archive_description ),
             'root_slug' => sanitize_title( $root_slug ),
+            'wiki_page' => $wiki_page,
             'category_slug' => sanitize_title( $category_slug ),
             'tag_slug' => sanitize_title( $tag_slug ),
             'permalink' => PermalinkHelper::sanitize_pattern( $permalink ),

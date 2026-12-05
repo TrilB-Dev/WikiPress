@@ -44,26 +44,16 @@ final class Shortcodes {
      */
     public static function definitions(): array {
         $definitions = array(
-            'wikipress_wikis' => array(
-                'callback'   => array( self::class, 'render_wiki_archive' ),
-                'attributes' => array(
-                    'layout' => 'cards',
-                    'limit'  => 12,
-                ),
-                'description' => __( 'Display the WikiPress wiki archive', 'wikipress' ),
-                'category'    => 'content',
-                'enclosing'   => false,
-                'tinymce'     => false,
-            ),
-            'wikipress_wiki' => array(
-                'callback'   => array( self::class, 'render_wiki' ),
+            'wikipress' => array(
+                'callback'   => array( self::class, 'render_wikipress' ),
                 'attributes' => array(
                     'wiki_id' => 0,
                     'page_id' => 0,
                     'sidebar' => 'left',
                     'layout'  => 'cards',
+                    'limit'   => 12,
                 ),
-                'description' => __( 'Display a WikiPress wiki', 'wikipress' ),
+                'description' => __( 'Display WikiPress wikis or wiki content', 'wikipress' ),
                 'category'    => 'content',
                 'enclosing'   => false,
                 'tinymce'     => false,
@@ -238,7 +228,7 @@ final class Shortcodes {
      * @param string $tag Shortcode tag.
      * @return string
      */
-    public static function render_wiki_archive( array $attributes = array(), $content = null, string $tag = '' ): string {
+    public static function render_wikipress_archive( array $attributes = array(), $content = null, string $tag = '' ): string {
         $attributes = shortcode_atts(
             array(
                 'layout' => 'cards',
@@ -259,25 +249,53 @@ final class Shortcodes {
      * @param string $tag Shortcode tag.
      * @return string
      */
-    public static function render_wiki( array $attributes = array(), $content = null, string $tag = '' ): string {
+    public static function render_wikipress( array $attributes = array(), $content = null, string $tag = '' ): string {
         $attributes = shortcode_atts(
             array(
                 'wiki_id' => 0,
                 'page_id' => 0,
                 'sidebar' => 'left',
                 'layout'  => 'cards',
+                'limit'   => 12,
             ),
             $attributes,
             $tag
         );
 
-        return Wiki::render(
+        $wiki_id = absint( $attributes['wiki_id'] );
+        $page_id = absint( $attributes['page_id'] );
+
+        if ( $wiki_id <= 0 && $page_id <= 0 ) {
+            $current = get_queried_object();
+            if ( $current && 'wp_wiki' === $current->post_type ) {
+                $wiki_id = (int) $current->ID;
+            } elseif ( $current && 'wp_wiki_page' === $current->post_type ) {
+                $wiki_id = absint( get_post_meta( $current->ID, '_wp_wiki_parent', true ) );
+                if ( $wiki_id <= 0 ) {
+                    $wiki_id = (int) $current->post_parent;
+                }
+                $page_id = (int) $current->ID;
+            }
+        }
+
+        if ( $wiki_id > 0 || $page_id > 0 ) {
+            return Wiki::render(
+                array(
+                    'wiki_id' => $wiki_id,
+                    'page_id' => $page_id,
+                    'sidebar' => (string) $attributes['sidebar'],
+                    'layout'  => (string) $attributes['layout'],
+                )
+            );
+        }
+
+        return self::render_wikipress_archive(
             array(
-                'wiki_id' => absint( $attributes['wiki_id'] ),
-                'page_id' => absint( $attributes['page_id'] ),
-                'sidebar' => (string) $attributes['sidebar'],
-                'layout'  => (string) $attributes['layout'],
-            )
+                'layout' => (string) $attributes['layout'],
+                'limit'  => absint( $attributes['limit'] ),
+            ),
+            $content,
+            $tag
         );
     }
 }

@@ -43,12 +43,9 @@ final class Defaults {
             "general" => [
                 "root_name" => "WikiPress",
                 "root_description" => "",
-                "archive_title" => "",
                 "archive_description" => "",
-                "root_slug" => "catalogue",
+                "root_slug" => "wikipress",
                 "wiki_page" => "",
-                "category_slug" => "",
-                "tag_slug" => "",
                 "permalink" => "%root%/%wiki_parent%/%wiki_page%",
                 "enable_schema" => true,
             ],
