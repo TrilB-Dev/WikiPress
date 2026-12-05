@@ -9,6 +9,8 @@
 namespace WikiPress\Includes\Pages;
 
 use WikiPress\Includes\Core\Shortcodes as ShortcodeCore;
+use WikiPress\Public\Wiki\Wiki;
+use WikiPress\Public\Wiki\WikiArchive;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -42,6 +44,30 @@ final class Shortcodes {
      */
     public static function definitions(): array {
         $definitions = array(
+            'wikipress_wikis' => array(
+                'callback'   => array( self::class, 'render_wiki_archive' ),
+                'attributes' => array(
+                    'layout' => 'cards',
+                    'limit'  => 12,
+                ),
+                'description' => __( 'Display the WikiPress wiki archive', 'wikipress' ),
+                'category'    => 'content',
+                'enclosing'   => false,
+                'tinymce'     => false,
+            ),
+            'wikipress_wiki' => array(
+                'callback'   => array( self::class, 'render_wiki' ),
+                'attributes' => array(
+                    'wiki_id' => 0,
+                    'page_id' => 0,
+                    'sidebar' => 'left',
+                    'layout'  => 'cards',
+                ),
+                'description' => __( 'Display a WikiPress wiki', 'wikipress' ),
+                'category'    => 'content',
+                'enclosing'   => false,
+                'tinymce'     => false,
+            ),
             'wikipress_alert' => array(
                 'callback'   => array( self::class, 'render_alert' ),
                 'attributes' => array(
@@ -202,6 +228,57 @@ final class Shortcodes {
         $output .= '">' . esc_html( $text ) . '</span>';
 
         return $output;
+    }
+
+    /**
+     * Render the WikiPress wiki archive shortcode.
+     *
+     * @param array<string, mixed> $attributes Shortcode attributes.
+     * @param string|null $content Enclosed content.
+     * @param string $tag Shortcode tag.
+     * @return string
+     */
+    public static function render_wiki_archive( array $attributes = array(), $content = null, string $tag = '' ): string {
+        $attributes = shortcode_atts(
+            array(
+                'layout' => 'cards',
+                'limit'  => 12,
+            ),
+            $attributes,
+            $tag
+        );
+
+        return WikiArchive::render( (string) $attributes['layout'], (int) $attributes['limit'] );
+    }
+
+    /**
+     * Render a WikiPress wiki shortcode.
+     *
+     * @param array<string, mixed> $attributes Shortcode attributes.
+     * @param string|null $content Enclosed content.
+     * @param string $tag Shortcode tag.
+     * @return string
+     */
+    public static function render_wiki( array $attributes = array(), $content = null, string $tag = '' ): string {
+        $attributes = shortcode_atts(
+            array(
+                'wiki_id' => 0,
+                'page_id' => 0,
+                'sidebar' => 'left',
+                'layout'  => 'cards',
+            ),
+            $attributes,
+            $tag
+        );
+
+        return Wiki::render(
+            array(
+                'wiki_id' => absint( $attributes['wiki_id'] ),
+                'page_id' => absint( $attributes['page_id'] ),
+                'sidebar' => (string) $attributes['sidebar'],
+                'layout'  => (string) $attributes['layout'],
+            )
+        );
     }
 }
 
