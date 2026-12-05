@@ -5,6 +5,7 @@
  * @package TrilBDev
  * @subpackage Admin\Manager\Settings
  */
+//prettier-ignore
 namespace WikiPress\Admin\Manager\Settings;
 
 use WikiPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -39,7 +40,7 @@ final class SettingsAccess {
 			<input type="hidden" name="wikipress_tab" value="access" />
 			<?php wp_nonce_field( 'wikipress_save_access_settings' ); ?>
 		<?php endif; ?>
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -177,5 +178,3 @@ final class SettingsAccess {
 		<?php
 	}
 }
-
-

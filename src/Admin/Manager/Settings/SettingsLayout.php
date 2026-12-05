@@ -6,6 +6,7 @@
  * @subpackage Admin\Manager\Settings
  * @since 1.0.0
  */
+//prettier-ignore
 namespace WikiPress\Admin\Manager\Settings;
 
 use WikiPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -73,7 +74,7 @@ final class SettingsLayout {
 					</a>
 				</div>
 			</nav>
-			<div class="tab-content" id="wikipress-layout-tab-content">
+			<div class="tab-content" id="wikipress-layout-tab-content ">
 				<?php if ( 'general' === $section ) : ?>
 					<?php $this->section_general( $values ); ?>
 				<?php elseif ( 'search' === $section ) : ?>
@@ -108,7 +109,7 @@ final class SettingsLayout {
 	private function section_general( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="wikipress-layout-general" role="tabpanel" aria-labelledby="wikipress-layout-general-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -194,7 +195,7 @@ final class SettingsLayout {
 	private function section_search( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="wikipress-layout-search" role="tabpanel" aria-labelledby="wikipress-layout-search-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -379,7 +380,7 @@ final class SettingsLayout {
 	private function section_sidebar( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="wikipress-layout-sidebar" role="tabpanel" aria-labelledby="wikipress-layout-sidebar-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -584,7 +585,7 @@ final class SettingsLayout {
 	private function section_page( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="wikipress-layout-page" role="tabpanel" aria-labelledby="wikipress-layout-page-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -924,5 +925,3 @@ final class SettingsLayout {
 		<?php
 	}
 }
-
-

@@ -1,226 +1,242 @@
 .wikipress-admin {
-	min-height: 100vh;
-	background: var(--wikipress-paper);
-	color: var(--wikipress-ink);
-	display: flex;
-	flex-direction: column;
+    min-height: 100vh;
+    background: var(--wikipress-paper);
+    color: var(--wikipress-ink);
+    display: flex;
+    flex-direction: column;
 
-	&.wrap {
-		box-sizing: border-box;
-		max-width: none;
-		margin: 0;
-		width: auto;
-	}
+    &.wrap {
+        box-sizing: border-box;
+        max-width: none;
+        margin: 0;
+        width: auto;
+    }
 
-	.wikipress-header {
-		background: var(--wikipress-header);
-		box-shadow: 0 0.25rem 1rem rgba(16, 42, 67, 0.16);
-		min-height: 150px;
-		overflow: visible;
-		position: relative;
-		z-index: 10;
+    .wikipress-header {
+        background: var(--wikipress-header);
+        box-shadow: 0 0.25rem 1rem rgba(16, 42, 67, 0.16);
+        min-height: 150px;
+        overflow: visible;
+        position: relative;
+        z-index: 10;
 
-		.navbar {
-			align-items: flex-start;
-			padding-top: 0;
-		}
+        .navbar {
+            align-items: flex-start;
+            padding-top: 0;
+        }
 
-		.navbar-collapse {
-			align-self: flex-start;
-			align-items: flex-start;
-		}
+        .navbar-collapse {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
 
-		.navbar-nav {
-			align-items: flex-start !important;
-		}
+        .navbar-nav {
+            align-items: flex-start !important;
+        }
 
-		.navbar-brand,
-		.navbar .nav-link {
-			color: var(--wikipress-ink);
-		}
+        .navbar-brand,
+        .navbar .nav-link {
+            color: var(--wikipress-ink);
+        }
 
-		.navbar-brand {
-			width: 350px;
-			object-fit: contain;
-			margin-left: 35px;
-			margin-top: 2rem;
-		}
+        .navbar-brand {
+            width: 350px;
+            object-fit: contain;
+            margin-left: 35px;
+            margin-top: 2rem;
+        }
 
-		.nav-link {
-			border-radius: 999px;
-			font-size: 0.875rem;
-			padding-inline: 0.8rem !important;
-			transition: background-color 140ms ease, color 140ms ease;
+        .nav-link {
+            border-radius: 999px;
+            font-size: 0.875rem;
+            padding-inline: 0.8rem !important;
+            transition:
+                background-color 140ms ease,
+                color 140ms ease;
 
-			&:hover,
-			&:focus-visible {
-				background: rgba(255, 255, 255, 0.72);
-				color: var(--wikipress-blue);
-			}
-		}
+            &:hover,
+            &:focus-visible {
+                background: rgba(255, 255, 255, 0.72);
+                color: var(--wikipress-blue);
+            }
+        }
 
-		.navbar-toggler {
-			border-color: rgba(21, 34, 56, 0.3);
-		}
+        .navbar-toggler {
+            border-color: rgba(21, 34, 56, 0.3);
+        }
 
-		.navbar-toggler-icon {
-			filter: none;
-		}
-	}
+        .navbar-toggler-icon {
+            filter: none;
+        }
+    }
 
-	.wikipress-shell {
-		width: 100%;
-		max-width: none;
-		margin-inline: 0;
-		position: relative;
-	}
+    .wikipress-shell {
+        width: 100%;
+        max-width: none;
+        margin-inline: 0;
+        position: relative;
+    }
 
-	.wikipress-admin-main .wikipress-shell {
-		padding-top: 0 !important;
-	}
+    .wikipress-admin-main .wikipress-shell {
+        padding-top: 0 !important;
+    }
 
-	.wikipress-admin-main {
-		flex: 1 0 auto;
-		min-height: calc(100vh - 10rem);
-	}
+    .wikipress-admin-main {
+        flex: 1 0 auto;
+        min-height: calc(100vh - 10rem);
+    }
 
-	.wikipress-page-heading {
-		border-bottom: 1px solid var(--wikipress-line);
-		padding-bottom: 1rem;
-	}
+    .wikipress-page-heading {
+        border-bottom: 1px solid var(--wikipress-line);
+        padding-bottom: 1rem;
+    }
 
-	.wikipress-sidebar {
-		background: var(--wikipress-header);
-		border: 0;
-		border-radius: 0;
-		box-shadow: none;
-		overflow: hidden;
-		min-height: 100%;
-		padding: 1.5rem 0.75rem 1rem;
-		position: relative;
-		z-index: 1;
-	}
+    .wikipress-sidebar {
+        background: var(--wikipress-header);
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: hidden;
+        min-height: 100%;
+        padding: 1.5rem 0.75rem 1rem;
+        position: relative;
+        z-index: 1;
+    }
 
-	.wikipress-sidebar-column {
-		flex: 0 0 350px;
-		max-width: 350px;
-	}
+    .wikipress-sidebar-column {
+        flex: 0 0 350px;
+        max-width: 350px;
+    }
 
-	.wikipress-sidebar-group-link {
-		font-family: inherit;
-	}
+    .wikipress-sidebar-group-link {
+        font-family: inherit;
+    }
 
-	.wikipress-sidebar-group-heading {
-		font-size: inherit;
-		font-weight: inherit;
-		margin: 0;
-	}
+    .wikipress-sidebar-group-heading {
+        font-size: inherit;
+        font-weight: inherit;
+        margin: 0;
+    }
 
-	.wikipress-sidebar-group-items {
-		padding-left: 20px;
-	}
+    .wikipress-sidebar-group-items {
+        padding-left: 20px;
+    }
 
-	.wikipress-sidebar-link,
-	.accordion-button {
-		align-items: center;
-		color: var(--wikipress-ink);
-		display: flex;
-		font-size: 1.2rem;
-		font-weight: 600;
-		gap: 0.65rem;
-		text-decoration: none;
-		width: 100%;
-	}
+    .wikipress-sidebar-link,
+    .accordion-button {
+        align-items: center;
+        color: var(--wikipress-ink);
+        display: flex;
+        font-size: 1.2rem;
+        font-weight: 600;
+        gap: 0.65rem;
+        text-decoration: none;
+        width: 100%;
+    }
 
-	.wikipress-sidebar-link {
-		border-radius: 0.5rem;
-		margin-bottom: 0.25rem;
-		padding: 0.7rem 0.75rem;
-		transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+    .wikipress-sidebar-link {
+        border-radius: 0.5rem;
+        margin-bottom: 0.25rem;
+        padding: 0.7rem 0.75rem;
+        transition:
+            background-color 140ms ease,
+            color 140ms ease,
+            transform 140ms ease;
 
-		&:hover,
-		&:focus-visible,
-		&.active {
-			background: #e8f0ff;
-			color: var(--wikipress-blue);
-		}
+        &:hover,
+        &:focus-visible,
+        &.active {
+            background: #e8f0ff;
+            color: var(--wikipress-blue);
+        }
 
-		&:hover { transform: translateX(2px); }
-	}
+        &:hover {
+            transform: translateX(2px);
+        }
+    }
 
-	.wikipress-sidebar .nav-link.active {
-		font-weight: 700;
-	}
+    .wikipress-sidebar .nav-link.active {
+        font-weight: 700;
+    }
 
-	.wikipress-sidebar-icon {
-		align-items: center;
-		background: #eaf0f6;
-		border-radius: 0.35rem;
-		display: inline-flex;
-		font-size: 1.15rem;
-		height: 1.65rem;
-		justify-content: center;
-		width: 1.65rem;
-	}
+    .wikipress-sidebar-icon {
+        align-items: center;
+        background: #eaf0f6;
+        border-radius: 0.35rem;
+        display: inline-flex;
+        font-size: 1.15rem;
+        height: 1.65rem;
+        justify-content: center;
+        width: 1.65rem;
+    }
 
-	.accordion {
-		--bs-accordion-border-width: 0;
-		--bs-accordion-btn-focus-box-shadow: none;
-		--bs-accordion-btn-padding-x: 0.75rem;
-		--bs-accordion-btn-padding-y: 0.7rem;
-	}
+    .accordion {
+        --bs-accordion-border-width: 0;
+        --bs-accordion-btn-focus-box-shadow: none;
+        --bs-accordion-btn-padding-x: 0.75rem;
+        --bs-accordion-btn-padding-y: 0.7rem;
+    }
 
-	.accordion-button {
-		background: transparent;
-		box-shadow: none;
-		color: var(--wikipress-ink);
-	}
+    .accordion-button {
+        background: transparent;
+        box-shadow: none;
+        color: var(--wikipress-ink);
+    }
 
-	.accordion-button:not(.collapsed) {
-		background: #f0f5f8;
-		box-shadow: none;
-		color: var(--wikipress-navy);
-	}
+    .accordion-button:not(.collapsed) {
+        background: #f0f5f8;
+        box-shadow: none;
+        color: var(--wikipress-navy);
+    }
 
-	.accordion-body { padding-inline: 0.5rem; }
+    .accordion-body {
+        padding-inline: 0.5rem;
+    }
 
-	.accordion-body .nav-link {
-		border-left: 2px solid transparent;
-		color: var(--bs-secondary-color);
-		font-size: 0.8125rem;
-		padding: 0.55rem 0.75rem;
+    .accordion-body .nav-link {
+        border-left: 2px solid transparent;
+        color: var(--bs-secondary-color);
+        font-size: 0.8125rem;
+        padding: 0.55rem 0.75rem;
 
-		&:hover,
-		&:focus-visible,
-		&.active {
-			background: #e8f0ff;
-			border-left-color: var(--wikipress-blue);
-			color: var(--wikipress-blue);
-		}
-	}
+        &:hover,
+        &:focus-visible,
+        &.active {
+            background: #e8f0ff;
+            border-left-color: var(--wikipress-blue);
+            color: var(--wikipress-blue);
+        }
+    }
 
-	.wikipress-footer {
-		background: #fff;
-	}
+    .wikipress-footer {
+        background: #fff;
+    }
 
-	.card,
-	.wikipress-inline-form,
-	.wikipress-content-toolbar {
-		border-color: var(--wikipress-line);
-		max-width: 100%;
-	}
+    .card,
+    .wikipress-inline-form,
+    .wikipress-content-toolbar {
+        border-color: var(--wikipress-line);
+        max-width: 100%;
+    }
+
+    .wikipress-settings-table tr {
+        border-style: hidden;
+    }
 }
 
 @media (max-width: 991.98px) {
-	.wikipress-admin .wikipress-sidebar { position: static !important; }
-	.wikipress-admin .wikipress-sidebar-column {
-		flex-basis: 100%;
-		max-width: 100%;
-	}
+    .wikipress-admin .wikipress-sidebar {
+        position: static !important;
+    }
+    .wikipress-admin .wikipress-sidebar-column {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.wikipress-admin .wikipress-sidebar-link,
-	.wikipress-admin .nav-link { transition: none; }
+    .wikipress-admin .wikipress-sidebar-link,
+    .wikipress-admin .nav-link {
+        transition: none;
+    }
 }
-
