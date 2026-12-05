@@ -5,6 +5,7 @@
  * @subpackage Admin\Manager\Settings
  * @since 1.0.0
  */
+//prettier-ignore
 namespace WikiPress\Admin\Manager\Settings;
 
 use WikiPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -30,6 +31,8 @@ final class SettingsGeneral {
 		$can_edit = isset( $edit_capabilities[ 'general' ] ) && current_user_can( $edit_capabilities[ 'general' ] );
 		$root_name = isset( $values['root_name'] ) ? SanitizationHelper::text( (string) $values['root_name'] ) : '';
 		$root_description = isset( $values['root_description'] ) ? SanitizationHelper::text( (string) $values['root_description'] ) : '';
+		$wiki_page_selected = (string) ( $values['wiki_page'] ?? '' );
+		$wiki_page_options     = $this->page_options( 'wiki' );
 		$archive_title = isset( $values['archive_title'] ) ? SanitizationHelper::text( (string) $values['archive_title'] ) : '';
 		$archive_description = isset( $values['archive_description'] ) ? SanitizationHelper::text( (string) $values['archive_description'] ) : '';
 		$root_slug = isset( $values['root_slug'] ) ? SanitizationHelper::key( (string) $values['root_slug'] ) : '';
@@ -46,10 +49,10 @@ final class SettingsGeneral {
 		$enable_schema = ! empty( $values['enable_schema'] ?? true );
 		?>
 		<?php if ( $can_edit ) : ?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wikipress-settings-form">
-			<input type="hidden" name="action" value="wikipress_save_general_settings" />
-			<input type="hidden" name="wikipress_tab" value="general" />
-			<?php wp_nonce_field( 'wikipress_save_general_settings' ); ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wikipress-settings-form">
+				<input type="hidden" name="action" value="wikipress_save_general_settings" />
+				<input type="hidden" name="wikipress_tab" value="general" />
+				<?php wp_nonce_field( 'wikipress_save_general_settings' ); ?>
 		<?php endif; ?>
 			<table class="form-table table align-middle" role="presentation">
 				<tbody>
@@ -100,44 +103,24 @@ final class SettingsGeneral {
 					</tr>
 					<tr>
 						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'wikipress-archive-title', 
-								__( 'WikiPress Archive Title', 'wikipress' ), 
-								[
-									'description' => __( 'The title shown on WikiPress archive and index views.', 'wikipress' ),
-									'tooltip' => __( 'Use a concise title that makes the documentation area clear to visitors.', 'wikipress' ),
-								] ); ?></th>
-						<td>
-							<?php echo FormFieldHelper::text_input( 
-								'wikipress_general[archive_title]', 
-								$archive_title, 
-								[ 
-									'id' => 'wikipress-archive-title',
-									'class' => 'w-100',
-								] 
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'wikipress-archive-description', 
-								__( 'WikiPress Archive Description', 'wikipress' ), 
-								[
-									'description' => __( 'Supporting text shown on WikiPress archive and index views.', 'wikipress' ),
-									'tooltip' => __( 'A short introduction helps visitors understand what they can find in the WikiPress area.', 'wikipress' ),
-								] 
+							<?php echo FormFieldHelper::label(
+								'wikipress-general-wiki-page',
+								__( 'Wiki Page', 'wikipress' ),
+								array(
+									'description' => __( 'Choose the page used to display the wiki content.', 'wikipress' ),
+									'tooltip'     => __( 'Choose the page that WikiPress will use to display wiki content.', 'wikipress' ),
+								)
 							); ?>
 						</th>
 						<td>
-							<?php echo FormFieldHelper::textarea( 
-								'wikipress_general[archive_description]', 
-								$archive_description, 
-								[ 
-									'id' => 'wikipress-archive-description', 
-									'rows' => 3,
-									'class' => 'w-100',
-								] 
+							<?php echo FormFieldHelper::bootstrap_select(
+								'wikipress_general[wiki_page]',
+								array(
+									'data' => $wiki_page_options,
+									'selected' => $wiki_page_selected,
+									'id' => 'wikipress-general-wiki-page',
+									'live_search' => true,
+								)
 							); ?>
 						</td>
 					</tr>
@@ -158,52 +141,6 @@ final class SettingsGeneral {
 								$root_slug, 
 								[ 
 									'id' => 'wikipress-root-slug',
-									'class' => 'w-100',
-								] 
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'wikipress-category-slug', 
-								__( 'Custom Category Slug', 'wikipress' ), 
-								[
-									'description' => __( 'The URL slug used for WikiPress categories.', 'wikipress' ),
-									'tooltip' => __( 'Changing this value flushes the WordPress rewrite rules.', 'wikipress' ),
-									'tooltip_type' => 'info',
-								] 
-							); ?>
-						</th>
-						<td>
-							<?php echo FormFieldHelper::text_input( 
-								'wikipress_general[category_slug]', 
-								$category_slug, 
-								[ 
-									'id' => 'wikipress-category-slug',
-									'class' => 'w-100',
-								] 
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'wikipress-tag-slug', 
-								__( 'Custom Tags Slug', 'wikipress' ), 
-								[
-									'description' => __( 'The URL slug used for WikiPress tags.', 'wikipress' ),
-									'tooltip' => __( 'Changing this value flushes the WordPress rewrite rules.', 'wikipress' ),
-									'tooltip_type' => 'info',
-								] 
-							); ?>
-						</th>
-						<td>
-							<?php echo FormFieldHelper::text_input( 
-								'wikipress_general[tag_slug]', 
-								$tag_slug, 
-								[ 
-									'id' => 'wikipress-tag-slug',
 									'class' => 'w-100',
 								] 
 							); ?>
@@ -289,6 +226,38 @@ final class SettingsGeneral {
 		
 		<?php
 	}
+	/**
+	 * Build a page select list with a create option when the page does not yet exist.
+	 *
+	 * @param string $page_key The page slug key to look up.
+	 * @return array<int, array<string, string>>
+	 */
+	private function page_options( string $page_key ): array {
+		$options = array(
+			array(
+				'value' => '',
+				'label' => __( 'Select a page', 'wikipress' ),
+			),
+		);
+
+		if ( function_exists( 'get_pages' ) ) {
+			$pages = get_pages( array( 'sort_column' => 'post_title', 'sort_order' => 'ASC' ) );
+			if ( is_array( $pages ) ) {
+				foreach ( $pages as $page ) {
+					$options[] = array(
+						'value' => (string) $page->ID,
+						'label' => (string) get_the_title( $page ),
+					);
+				}
+			}
+		}
+
+		$create_label = sprintf( __( 'Create %s page', 'wikipress' ), ucfirst( str_replace( '-', ' ', $page_key ) ) );
+		$options[] = array(
+			'value' => 'create:' . $page_key,
+			'label' => $create_label,
+		);
+
+		return $options;
+	}
 }
-
-
