@@ -1,30 +1,37 @@
 # DataTablesHelper
 
-`WikiPress\Includes\Functions\Helpers\DataTablesHelper` creates Bootstrap 5 tables with DataTables core and the free DataTables extensions installed in WikiPress.
+`WikiPress\Includes\Functions\Helpers\DataTablesHelper` creates Bootstrap 5 DataTables and owns their WordPress server-side Ajax integration.
 
-The helper owns table markup and configuration, provides secure WordPress Ajax registration, supports DataTables server-side processing, and centralizes the DataTables assets.
+The public-facing PHP API is:
+
+- `DataTablesHelper::table()` renders and configures a table.
+- `DataTablesHelper::register_ajax_endpoint()` registers the generic `wikipress_datatables` Ajax action.
+- `DataTablesHelper::register_assets()` registers the DataTables CSS and JavaScript bundle.
+- `DataTablesHelper::supported_extensions()` lists bundled DataTables extensions.
+- `DataTablesHelper::is_extension_supported()` checks one extension key.
+
+Ajax registration and server response processing are internal. Callers normally need only `table()` and `register_assets()`.
 
 ## Files
 
-- PHP: `src/Includes/Functions/Helpers/DataTablesHelper.php`
-- JavaScript: `src/Assets/js/admin.datatables.js`
+- PHP helper: `src/Includes/Functions/Helpers/DataTablesHelper.php`
+- JavaScript initializer: `src/Assets/js/admin.datatables.js`
 - Styles: `src/Assets/scss/admin.datatables.scss`
-- Asset bundle: `src/Assets/dist/css/admin.datatables.css`
-- Asset bundle: `src/Assets/dist/js/admin.datatables.js`
+- Generated CSS: `src/Assets/dist/css/admin.datatables.css`
+- Generated JavaScript: `src/Assets/dist/js/admin.datatables.js`
 
 ## Quick start
 
 ```php
 use WikiPress\Includes\Functions\Helpers\DataTablesHelper;
 
-$table = DataTablesHelper::table(
+echo DataTablesHelper::table(
     "wikipress-example",
     [
         [
             "field" => "id",
             "title" => "ID",
             "width" => "70px",
-            "orderable" => true,
         ],
         [
             "field" => "name",
@@ -42,26 +49,126 @@ $table = DataTablesHelper::table(
         "responsive" => true,
     ],
 );
-
-echo $table;
 ```
 
-Each table receives:
+Each rendered table receives:
 
-- A unique or caller-provided HTML ID.
-- Bootstrap 5 DataTables markup.
-- A JSON configuration in `data-wikipress-datatable-options`.
-- Automatic initialization by `admin.datatables.js`.
+- A caller-provided or generated HTML ID.
+- Bootstrap 5 table markup.
+- `data-wikipress-datatable="true"`.
+- JSON DataTables options in `data-wikipress-datatable-options`.
+- Automatic browser initialization through `admin.datatables.js`.
+
+## Public methods
+
+### `table()`
+
+```php
+DataTablesHelper::table(
+	string $id,
+	array $columns,
+	array $rows = array(),
+	array $options = array()
+): string
+```
+
+Use `table()` for client-side and server-side tables. It is the only table rendering entry point.
+
+For client-side tables, pass rows as the third argument.
+
+For server-side tables, pass source configuration in the fourth argument. The helper will:
+
+- Add the generic `wikipress_datatables` Ajax URL.
+- Generate the configured nonce.
+- Register the generic endpoint when needed.
+- Send table ID, source, columns, nonce, capability, and source-specific fields in the Ajax payload.
+- Render the table markup.
+
+### `register_ajax_endpoint()`
+
+Registers the private generic Ajax handler for `wikipress_datatables`.
+
+Call this during bootstrap for managers that render server-side tables:
+
+```php
+DataTablesHelper::register_ajax_endpoint();
+```
+
+The endpoint verifies the nonce and capability supplied by the table configuration, then dispatches to the requested WordPress post, taxonomy, or database source.
+
+### `register_assets()`
+
+```php
+DataTablesHelper::register_assets(
+	Assets $assets,
+	string $scope = 'page',
+	string $key = 'wikipress'
+): void
+```
+
+Supported scopes:
+
+| Scope   | Registry           |
+| ------- | ------------------ |
+| `page`  | `register_page()`  |
+| `group` | `register_group()` |
+| `tab`   | `register_tab()`   |
+
+Example:
+
+```php
+DataTablesHelper::register_assets($assets, "group", "wiki-manager");
+```
+
+The bundle contains:
+
+- `wikipress-admin-datatables.css`
+- `wikipress-admin-datatables.js`
+
+Register assets through the central `Assets` service. Do not call `wp_enqueue_style()` or `wp_enqueue_script()` directly.
+
+### `supported_extensions()`
+
+Returns the DataTables extensions included in the WikiPress asset bundle:
+
+```php
+$extensions = DataTablesHelper::supported_extensions();
+```
+
+Supported keys:
+
+- `autofill`
+- `buttons`
+- `colreorder`
+- `columncontrol`
+- `datetime`
+- `fixedcolumns`
+- `fixedheader`
+- `keytable`
+- `responsive`
+- `rowgroup`
+- `rowreorder`
+- `scroller`
+- `searchbuilder`
+- `select`
+
+### `is_extension_supported()`
+
+```php
+$enabled = DataTablesHelper::is_extension_supported("responsive");
+```
+
+The extension name is normalized with `SanitizationHelper::key()`.
 
 ## Column definitions
 
-A column may be a field name:
+A column may be supplied as a field name:
 
 ```php
 ["id", "name", "status"];
 ```
 
-Or a complete definition:
+Or as a complete definition:
 
 ```php
 [
@@ -82,15 +189,34 @@ Or a complete definition:
 ];
 ```
 
-Use `field` for a database field and `data` for the JSON property exposed to DataTables. They may be different in server-side table configurations.
+`field` identifies the source field or database column. `data` identifies the JSON property returned to DataTables. `name` is the column name sent to server-side processing.
+
+Use `checkbox` for a checkbox selection column:
+
+```php
+[
+    "field" => "checkbox",
+    "title" => "",
+    "className" => "text-center",
+    "searchable" => false,
+    "orderable" => false,
+];
+```
+
+The helper creates the table header checkbox automatically.
 
 ## Table options
 
+Options are a combination of DataTables options and WikiPress helper options.
+
 ```php
-$options = [
+[
     "class" => "table table-striped table-hover align-middle",
     "caption" => "Mods",
     "footer" => true,
+    "attributes" => [
+        "aria-label" => "Mods table",
+    ],
     "pageLength" => 25,
     "lengthMenu" => [10, 25, 50, 100],
     "ordering" => true,
@@ -99,27 +225,45 @@ $options = [
     "info" => true,
     "processing" => true,
     "responsive" => true,
-    "select" => true,
     "stateSave" => true,
     "checkboxSelection" => true,
 ];
 ```
 
-Helper-specific keys are `class`, `caption`, `footer`, `attributes`, `rows`, `server`, `nonce`, `nonce_action`, `nonce_name`, and `capability`. Helper-specific keys are not passed directly to DataTables.
+Helper-only keys are removed from the JSON DataTables configuration:
 
-Set `checkboxSelection => true` to enable DataTables Select with a checkbox first column and the WikiPress selection event API. Add a column with `field => 'checkbox'` and return a checkbox input for that field in `row_callback`.
+- `class`
+- `caption`
+- `footer`
+- `attributes`
+- `rows`
+- `server`
+- `nonce`
+- `nonce_action`
+- `nonce_name`
+- `capability`
+- `checkboxSelection`
 
-Use `attributes` to add markup attributes:
+Set `checkboxSelection => true` to enable checkbox selection support and bind the table checkbox events.
+
+## Client-side tables
+
+Pass rows in the third argument:
 
 ```php
-'attributes' => array(
-	'aria-label' => 'Mods table',
-)
+echo DataTablesHelper::table(
+    "wikipress-example",
+    [["field" => "id", "title" => "ID"], ["field" => "name", "title" => "Name"]],
+    [["id" => 1, "name" => "Example"], ["id" => 2, "name" => "Second"]],
+    [
+        "pageLength" => 10,
+    ],
+);
 ```
 
-## Single-call server-side table
+The helper adds the rows to the DataTables `data` option.
 
-Use `DataTablesHelper::table()` for both markup and server-side setup:
+## Server-side WordPress post table example
 
 ```php
 echo DataTablesHelper::table(
@@ -128,11 +272,12 @@ echo DataTablesHelper::table(
         ["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false],
         ["field" => "name", "title" => "Name"],
         ["field" => "status", "title" => "Status"],
+        ["field" => "version", "title" => "Version"],
+        ["field" => "actions", "title" => "Actions", "searchable" => false, "orderable" => false],
     ],
     [],
     [
         "class" => "table align-middle mb-0",
-        "action" => "wikipress_mods_table",
         "source" => "post",
         "post_type" => "wikipress_mod",
         "post_status" => "any",
@@ -140,45 +285,261 @@ echo DataTablesHelper::table(
         "nonce_name" => "nonce",
         "capability" => "wikipress_manager_mods_view",
         "meta_search_keys" => ["_wikipress_version"],
+        "query_args" => [
+            "orderby" => "title",
+            "order" => "ASC",
+        ],
         "serverSide" => true,
         "processing" => true,
         "pageLength" => 25,
-        "row_callback" => static function (array $row, \WP_Post $post): array {
-            $row["name"] = esc_html(get_the_title($post));
-            return $row;
-        },
+        "checkboxSelection" => true,
     ],
 );
 ```
 
-`table()` registers the WordPress Ajax action, builds the nonce and Ajax URL, dispatches the configured source, and renders the canvas markup. Callers do not need separate `ajax()`, `register_ajax()`, or `server_response()` calls.
+Supported post core fields:
 
-## Server-side processing
+- `ID`
+- `post_title`
+- `post_name`
+- `post_status`
+- `post_date`
+- `post_modified`
+- `post_author`
+- `post_type`
+- `post_excerpt`
+- `menu_order`
+- `permalink`
 
-Server-side processing is private to `DataTablesHelper::table()`. Public callers supply source configuration such as `source`, `table`, `post_type`, `taxonomy`, `columns`, `where`, `joins`, `where_callback`, nonce, and capability.
+Post taxonomy values use `taxonomy:<taxonomy-slug>` or a direct taxonomy slug. The returned value is an array of term names.
 
-Supported simple `where` operators are `=`, `!=`, `<`, `<=`, `>`, `>=`, `LIKE`, and `NOT LIKE`. Column and table names are validated before SQL processing. Join conditions may use named field operators only; do not interpolate request values into join strings.
+This example is suitable for a custom post type, a normal WordPress post type, or `wikipress_mod`.
 
-## Database connection
+## Server-side WordPress taxonomy table example
 
-By default, `server_response()` reuses a WordPress PDO connection when `$wpdb->dbh` provides one, otherwise it creates a PDO MySQL connection from WordPress database constants.
+```php
+echo DataTablesHelper::table(
+    "wikipress-group-table-wikipress_assets",
+    [
+        ["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false],
+        ["field" => "image", "title" => "Image", "searchable" => false, "orderable" => false],
+        ["field" => "name", "title" => "Name"],
+        ["field" => "slug", "title" => "Slug"],
+        ["field" => "actions", "title" => "Actions", "searchable" => false, "orderable" => false],
+    ],
+    [],
+    [
+        "class" => "table table-hover align-middle mb-0",
+        "source" => "taxonomy",
+        "taxonomy" => "wikipress_assets",
+        "hide_empty" => false,
+        "nonce_action" => "wikipress_group_terms_table",
+        "nonce_name" => "nonce",
+        "capability" => "wikipress_manager_groups_view",
+        "meta_search_keys" => ["asset_url", "asset_icon"],
+        "serverSide" => true,
+        "pageLength" => 10,
+        "checkboxSelection" => true,
+    ],
+);
+```
 
-Supply a custom DataTables `Database` instance:
+Supported term fields:
+
+- `term_id`
+- `name`
+- `slug`
+- `term_group`
+- `term_taxonomy_id`
+- `taxonomy`
+- `description`
+- `parent`
+- `count`
+- `permalink`
+
+The table remains feature-owned: feature-specific term markup can be added with `wikipress_datatables_taxonomy_row`.
+
+## Post and taxonomy metadata columns
+
+Set `meta_key` on a column:
+
+```php
+[
+    "field" => "_wikipress_version",
+    "title" => "Version",
+    "meta_key" => "_wikipress_version",
+    "meta_type" => "CHAR",
+];
+```
+
+Scalar metadata is returned directly. Arrays and objects are converted to JSON.
+
+Use `meta_search_keys` for keys that participate in global DataTables search:
+
+```php
+'meta_search_keys' => array(
+	'_wikipress_version',
+	'_wikipress_download_url',
+)
+```
+
+Metadata keys must be configured explicitly. Request values are never used as metadata keys.
+
+## Feature-owned row markup
+
+Because closures cannot be safely reused across a separate `admin-ajax.php` request, feature-specific server row markup is registered as WordPress filters:
+
+```php
+add_filter("wikipress_datatables_post_row", "your_feature_format_post_row", 10, 4);
+```
+
+Callback signature:
+
+```php
+function your_feature_format_post_row(array $row, \WP_Post $post, array $request, array $config): array
+{
+    $row["name"] = esc_html(get_the_title($post));
+    $row["actions"] = "<!-- feature-owned escaped action markup -->";
+    return $row;
+}
+```
+
+For taxonomy rows:
+
+```php
+add_filter("wikipress_datatables_taxonomy_row", "your_feature_format_taxonomy_row", 10, 4);
+```
+
+Callback signature:
+
+```php
+function your_feature_format_taxonomy_row(array $row, \WP_Term $term, array $request, array $config): array
+{
+    $row["name"] = esc_html($term->name);
+    $row["actions"] = "<!-- feature-owned escaped action markup -->";
+    return $row;
+}
+```
+
+The helper passes the resolved table configuration as the fourth argument. Feature plugins should filter only their own table IDs, taxonomy keys, or post types and leave unrelated tables unchanged.
+
+## Generic Ajax endpoint
+
+The generic server-side action is:
+
+```text
+wikipress_datatables
+```
+
+Each table sends:
+
+- `table_id`
+- `nonce`
+- `wikipress_datatables_nonce_action`
+- `wikipress_datatables_nonce_name`
+- `wikipress_datatables_capability`
+- `wikipress_datatables_source`
+- `wikipress_datatables_columns`
+- `wikipress_datatables_meta_search_keys`
+- `wikipress_datatables_query_args`
+- `wikipress_datatables_table`
+- `wikipress_datatables_primary_key`
+- `wikipress_datatables_joins`
+- `wikipress_datatables_where`
+- Source-specific fields such as `taxonomy`, `post_type`, `post_status`, and `hide_empty`
+
+Register the endpoint during plugin/admin bootstrap:
+
+```php
+DataTablesHelper::register_ajax_endpoint();
+```
+
+Nonce and capability values are resolved from the Ajax payload and checked before the private server response is dispatched.
+
+## Server-side custom database table example
+
+Use `table()` for a custom WikiPress or plugin database table. The source is inferred from `table`; no `source` key is needed.
+
+The full table name should use the WordPress/WikiPress table prefix where applicable:
+
+```php
+echo DataTablesHelper::table(
+    "wikipress-records-table",
+    [
+        ["field" => "id", "title" => "ID", "width" => "70px"],
+        ["field" => "name", "title" => "Name"],
+        ["field" => "status", "title" => "Status"],
+        ["field" => "created_at", "title" => "Created", "meta_type" => "DATETIME"],
+        ["field" => "actions", "title" => "Actions", "searchable" => false, "orderable" => false],
+    ],
+    [],
+    [
+        "class" => "table table-striped table-hover align-middle",
+        "table" => "wikipress_records",
+        "primary_key" => "id",
+        "nonce_action" => "wikipress_records_table",
+        "nonce_name" => "nonce",
+        "capability" => "manage_options",
+        "columns" => [
+            ["field" => "id", "title" => "ID"],
+            ["field" => "name", "title" => "Name"],
+            ["field" => "status", "title" => "Status"],
+            ["field" => "created_at", "title" => "Created"],
+            ["field" => "actions", "title" => "Actions", "searchable" => false, "orderable" => false],
+        ],
+        "joins" => [
+            [
+                "table" => "wikipress_groups",
+                "field1" => "wikipress_records.group_id",
+                "field2" => "wikipress_groups.id",
+                "operator" => "=",
+            ],
+        ],
+        "where" => [
+            [
+                "field" => "wikipress_records.status",
+                "operator" => "=",
+                "value" => "active",
+            ],
+        ],
+        "serverSide" => true,
+        "processing" => true,
+        "pageLength" => 25,
+    ],
+);
+```
+
+The generic Ajax endpoint serializes `table`, `primary_key`, `joins`, and `where` with the table request. The server response uses the DataTables PHP library to process paging, search, ordering, joins, and fixed conditions.
+
+Supported simple `where` operators:
+
+- `=`
+- `!=`
+- `<`
+- `<=`
+- `>`
+- `>=`
+- `LIKE`
+- `NOT LIKE`
+
+Table, join, field, and operator values are validated. Do not build SQL strings from request values.
+
+### Custom database connection
+
+Supply a DataTables `Database` instance:
 
 ```php
 use DataTables\Database;
 
-$database = new Database(
+'database' => new Database(
 	array(
 		'type' => 'Mysql',
 		'pdo' => $pdo,
 	)
-);
-
-'database' => $database,
+),
 ```
 
-Or supply a custom PDO:
+Or supply a PDO connection:
 
 ```php
 'database' => array(
@@ -187,122 +548,38 @@ Or supply a custom PDO:
 ),
 ```
 
-Server-side length is bounded to 1-1000 rows per request. Invalid nonce or capability checks return a zero-result DataTables envelope.
-
-## WordPress post and taxonomy sources
-
-Use `source => 'post'` to retrieve posts or custom post types through `WP_Query`. Use `source => 'taxonomy'` to retrieve terms through `WP_Term_Query`. These sources support core fields, taxonomy fields on posts, and post or term metadata.
-
-### Post type table
-
-```php
-$response = DataTablesHelper::server_response(
-    [
-        "source" => "post",
-        "post_type" => "wikipress_mod",
-        "post_status" => ["publish", "draft"],
-        "nonce_action" => "wikipress_mods_table",
-        "nonce_name" => "nonce",
-        "capability" => "manage_options",
-        "meta_search_keys" => ["_wikipress_version", "_wikipress_download_url"],
-        "query_args" => [
-            "tax_query" => [
-                [
-                    "taxonomy" => "wikipress_mod_type",
-                    "field" => "slug",
-                    "terms" => ["resource-pack"],
-                ],
-            ],
-        ],
-        "columns" => [
-            ["field" => "ID", "title" => "ID"],
-            ["field" => "post_title", "title" => "Title"],
-            ["field" => "post_status", "title" => "Status"],
-            ["field" => "taxonomy:wikipress_mod_type", "title" => "Type"],
-            [
-                "field" => "_wikipress_version",
-                "title" => "Version",
-                "meta_key" => "_wikipress_version",
-                "meta_type" => "CHAR",
-            ],
-            ["field" => "permalink", "title" => "URL"],
-        ],
-    ],
-    $_REQUEST,
-);
-```
-
-Supported post core fields are `ID`, `post_title`, `post_name`, `post_status`, `post_date`, `post_modified`, `post_author`, `post_type`, `post_excerpt`, `menu_order`, and `permalink`.
-
-For taxonomy values on a post, use `taxonomy:<taxonomy-slug>` or the taxonomy slug directly. The returned value is an array of term names.
-
-For post metadata, set `meta_key` on a column. The meta key is used for row data and, when requested in the DataTables sort column, for `meta_value` or `meta_value_num` ordering. Set `meta_type` to `NUMERIC`, `DECIMAL`, `DATE`, `DATETIME`, `TIME`, or `CHAR`.
-
-`meta_search_keys` optionally adds metadata keys to DataTables global search. Fixed WordPress conditions can be supplied with `query_args`, including `tax_query`, `meta_query`, and `post__not_in`. Fixed query arguments remain owned by the calling plugin.
-
-### Taxonomy table
-
-```php
-$response = DataTablesHelper::server_response(
-    [
-        "source" => "taxonomy",
-        "taxonomy" => "wikipress_mod_type",
-        "hide_empty" => false,
-        "nonce_action" => "wikipress_mod_types_table",
-        "nonce_name" => "nonce",
-        "capability" => "manage_options",
-        "meta_search_keys" => ["color", "icon", "url"],
-        "columns" => [
-            ["field" => "term_id", "title" => "ID"],
-            ["field" => "name", "title" => "Name"],
-            ["field" => "slug", "title" => "Slug"],
-            ["field" => "count", "title" => "Objects"],
-            [
-                "field" => "color",
-                "title" => "Color",
-                "meta_key" => "color",
-                "meta_type" => "CHAR",
-            ],
-            ["field" => "permalink", "title" => "URL"],
-        ],
-    ],
-    $_REQUEST,
-);
-```
-
-Supported taxonomy term fields are `term_id`, `name`, `slug`, `term_group`, `term_taxonomy_id`, `taxonomy`, `description`, `parent`, `count`, and `permalink`.
-
-Post and term metadata is returned as a scalar string or as JSON for arrays and objects. Metadata keys must be explicitly configured through `meta_key` or `meta_search_keys`; request values are never used as metadata keys.
-
-Use `row_callback` to add rendered values or feature-specific action markup after a post or term row is assembled:
-
-```php
-'row_callback' => static function ( array $row, $object, array $request ): array {
-	if ( $object instanceof \WP_Post ) {
-		$row['actions'] = '<div class="btn-group">...</div>';
-	}
-	return $row;
-},
-```
-
-Return action markup and only non-sensitive HTML owned by the current feature. Escape the values passed into `row_callback` for their HTML, attribute, URL, or JavaScript context.
+By default, the helper uses `$wpdb->dbh` when it is a PDO instance and otherwise creates a PDO connection from WordPress database constants.
 
 ## Security
 
-Every privileged endpoint must:
+Every server-side table should configure:
 
-1. Verify a nonce when `nonce_action` is configured.
-2. Check `current_user_can()` with a named capability.
-3. Use `DataTablesHelper::register_ajax()` or equivalent WordPress authorization.
-4. Whitelist database table, join, and where fields.
-5. Bound page length.
-6. Never trust `draw`, `start`, `length`, search text, or column indexes as SQL identifiers.
+```php
+'nonce_action' => 'unique_nonce_action',
+'nonce_name' => 'nonce',
+'capability' => 'required_wikipress_capability',
+```
 
-The helper validates table and field identifiers and casts draw and length values. Search values and fixed where values are passed through the DataTables PHP library parameter binding behavior.
+The generic endpoint:
+
+1. Resolves the nonce action and nonce field name.
+2. Verifies `wp_verify_nonce()`.
+3. Checks `current_user_can()` when a capability is configured.
+4. Binds DataTables values through the server implementation.
+5. Bounds length to `1-1000`.
+6. Returns a zero-result DataTables envelope on authorization failure.
+
+Database table names and fields are identifier-validated. Search text and fixed request values are not inserted as identifiers.
 
 ## Core JavaScript API
 
-After DOM changes or tab activation, initialize dynamically inserted tables:
+The browser initializer is available through:
+
+```js
+window.WikiPressDataTables;
+```
+
+Initialize all tables:
 
 ```js
 window.WikiPressDataTables.initializeAll();
@@ -311,7 +588,7 @@ window.WikiPressDataTables.initializeAll();
 Initialize one table:
 
 ```js
-const instance = window.WikiPressDataTables.initializeTable(document.querySelector("#wikipress-mods"));
+const instance = window.WikiPressDataTables.initializeTable(document.querySelector("#wikipress-mods-table"));
 ```
 
 Retrieve an existing instance:
@@ -320,14 +597,19 @@ Retrieve an existing instance:
 const instance = window.WikiPressDataTables.getInstance(tableElement);
 ```
 
-For checkbox-enabled tables, retrieve all selected row IDs and clear the selection:
+Get selected checkbox IDs:
 
 ```js
 const ids = window.WikiPressDataTables.getSelectedIds(tableElement);
+```
+
+Clear checkbox selection:
+
+```js
 window.WikiPressDataTables.clearSelection(tableElement);
 ```
 
-Checkbox selections also dispatch `wikipress:datatables:selectionchange`:
+Selection changes dispatch:
 
 ```js
 tableElement.addEventListener("wikipress:datatables:selectionchange", (event) => {
@@ -335,7 +617,7 @@ tableElement.addEventListener("wikipress:datatables:selectionchange", (event) =>
 });
 ```
 
-The initialization event is:
+Initialization dispatches:
 
 ```js
 tableElement.addEventListener("wikipress:datatables:initialized", (event) => {
@@ -343,50 +625,28 @@ tableElement.addEventListener("wikipress:datatables:initialized", (event) => {
 });
 ```
 
-Initialization failures are written to `console.error` and add `wikipress-datatables-error` to the table.
+Initialization errors are logged and add `wikipress-datatables-error` to the table.
 
 ## Extensions
 
-Use `supported_extensions()` to discover the installed extensions:
+| Key             | Extension     | Example option                                                          |
+| --------------- | ------------- | ----------------------------------------------------------------------- |
+| `autofill`      | AutoFill      | `autoFill: true`                                                        |
+| `buttons`       | Buttons       | `layout: { topStart: { buttons: ['copy', 'csv', 'print', 'colvis'] } }` |
+| `colreorder`    | ColReorder    | `colReorder: true`                                                      |
+| `columncontrol` | ColumnControl | `columnControl: true`                                                   |
+| `datetime`      | DateTime      | Use with date/date-time columns                                         |
+| `fixedcolumns`  | FixedColumns  | `fixedColumns: { left: 1 }`                                             |
+| `fixedheader`   | FixedHeader   | `fixedHeader: true`                                                     |
+| `keytable`      | KeyTable      | `keys: true`                                                            |
+| `responsive`    | Responsive    | `responsive: true`                                                      |
+| `rowgroup`      | RowGroup      | `rowGroup: { dataSrc: 'type' }`                                         |
+| `rowreorder`    | RowReorder    | `rowReorder: true`                                                      |
+| `scroller`      | Scroller      | `scrollY: '400px', scroller: true`                                      |
+| `searchbuilder` | SearchBuilder | `searchBuilder: true`                                                   |
+| `select`        | Select        | `select: { style: 'multi' }`                                            |
 
-```php
-$extensions = DataTablesHelper::supported_extensions();
-$enabled = DataTablesHelper::is_extension_supported("buttons");
-```
-
-| Key             | Extension     | Common configuration                            |
-| --------------- | ------------- | ----------------------------------------------- |
-| `autofill`      | AutoFill      | `autoFill: true`                                |
-| `buttons`       | Buttons       | `layout.buttons` or `buttons`                   |
-| `colreorder`    | ColReorder    | `colReorder: true`                              |
-| `columncontrol` | ColumnControl | `columnControl: true` or column `columnControl` |
-| `datetime`      | DateTime      | Use for date/date-time cells and filters        |
-| `fixedcolumns`  | FixedColumns  | `fixedColumns: { left: 1 }`                     |
-| `fixedheader`   | FixedHeader   | `fixedHeader: true`                             |
-| `keytable`      | KeyTable      | `keys: true`                                    |
-| `responsive`    | Responsive    | `responsive: true`                              |
-| `rowgroup`      | RowGroup      | `rowGroup: { dataSrc: 'type' }`                 |
-| `rowreorder`    | RowReorder    | `rowReorder: true`                              |
-| `scroller`      | Scroller      | `scrollY: '400px'`, `scroller: true`            |
-| `searchbuilder` | SearchBuilder | `searchBuilder: true`                           |
-| `select`        | Select        | `select: true` or `select: { style: 'multi' }`  |
-
-## Buttons
-
-```php
-'layout' => array(
-	'topStart' => array(
-		'buttons' => array(
-			'copy',
-			'csv',
-			'print',
-			'colvis',
-		),
-	),
-),
-```
-
-Excel and PDF button types require dependencies outside this installed free package set. Do not enable those button types unless the required third-party libraries are installed and added to the asset bundle.
+Excel and PDF button types require dependencies outside the installed free package set. Do not enable those types unless those dependencies are installed and included in the asset pipeline.
 
 ## Responsive tables
 
@@ -397,13 +657,16 @@ Excel and PDF button types require dependencies outside this installed free pack
 		'target' => 'tr',
 	),
 ),
-'columns' => array(
-	array(
-		'field' => 'name',
-		'title' => 'Name',
-		'responsivePriority' => 1,
-	),
-),
+```
+
+Use `responsivePriority` on important columns:
+
+```php
+[
+    "field" => "name",
+    "title" => "Name",
+    "responsivePriority" => 1,
+];
 ```
 
 ## Fixed headers and columns
@@ -416,80 +679,14 @@ Excel and PDF button types require dependencies outside this installed free pack
 'scrollX' => true,
 ```
 
-Fixed columns require enough horizontal width and should only be enabled for wide table layouts.
-
-## Row selection
-
-```php
-'select' => array(
-	'style' => 'multi',
-	'selector' => 'td:first-child',
-),
-```
-
-JavaScript can read the selected row data:
-
-```js
-table.on("select", () => {
-    const selected = table.rows({ selected: true }).data().toArray();
-    console.log(selected);
-});
-```
+Enable fixed columns only for sufficiently wide layouts.
 
 ## Row grouping
 
 ```php
 'rowGroup' => array(
 	'dataSrc' => 'type',
-),
+)
 ```
 
-The `dataSrc` property must exist in the row data returned to DataTables.
-
-## Server-side formatters
-
-Format a value before returning it to DataTables:
-
-```php
-'columns' => array(
-	array(
-		'field' => 'created_at',
-		'title' => 'Created',
-		'formatter' => static function ( $value, array $row ): string {
-			return esc_html(
-				get_date_from_gmt( $value, get_option( 'date_format' ) )
-			);
-		},
-	),
-),
-```
-
-Formatter support uses the DataTables PHP `Column::getFormatter()` API.
-
-## Asset registration
-
-Most plugin pages should register the helper assets through the central asset service:
-
-```php
-use WikiPress\Assets\Assets;
-use WikiPress\Includes\Functions\Helpers\DataTablesHelper;
-
-DataTablesHelper::register_assets($assets, "page", "mods");
-DataTablesHelper::register_assets($assets, "group", "tools");
-DataTablesHelper::register_assets($assets, "tab", "integrations");
-```
-
-The `assets` bundle includes only `wikipress-admin-datatables.css` and `wikipress-admin-datatables.js`. Do not call `wp_enqueue_script()` or `wp_enqueue_style()` directly for DataTables assets.
-
-## Browser initialization
-
-The JavaScript initializer:
-
-- Finds `table[data-wikipress-datatable="true"]`.
-- Parses the table JSON option block.
-- Creates one DataTable instance per table.
-- Prevents duplicate initialization with a `WeakMap`.
-- Dispatches `wikipress:datatables:initialized`.
-- Reports initialization errors through `console.error`.
-
-Tabs and dynamically inserted markup should call `window.WikiPressDataTables.initializeAll()` after the markup becomes visible.
+The `dataSrc` field must exist in each returned row.

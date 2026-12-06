@@ -762,11 +762,15 @@ class Wikis extends WikiManager {
                 "label" => __("Wiki Name", "wikipress"),
                 "field_id" => "wikipress-wiki-title",
                 "renderer" => function () use ($wiki_data) {
-                    return FormFieldHelper::text_input("wikipress_wiki[title]", $wiki_data["title"], [
-                        "id" => "wikipress-wiki-title",
-                        "class" => "w-100",
-                        "required" => true,
-                    ]);
+                    return FormFieldHelper::text_input(
+                        "wikipress_wiki[title]", 
+                        $wiki_data["title"], 
+                        [
+                            "id" => "wikipress-wiki-title",
+                            "class" => "w-100",
+                            "required" => true,
+                        ]
+                    );
                 },
                 "description" => __("Primary wiki title shown in the manager and front-end list.", "wikipress"),
                 "hint" => __("Use the public wiki name that best represents this knowledge base.", "wikipress"),
@@ -776,10 +780,14 @@ class Wikis extends WikiManager {
                 "label" => __("Wiki Slug", "wikipress"),
                 "field_id" => "wikipress-wiki-slug",
                 "renderer" => function () use ($wiki_data) {
-                    return FormFieldHelper::text_input("wikipress_wiki[slug]", $wiki_data["slug"], [
-                        "id" => "wikipress-wiki-slug",
-                        "class" => "w-100",
-                    ]);
+                    return FormFieldHelper::text_input(
+                        "wikipress_wiki[slug]", 
+                        $wiki_data["slug"], 
+                        [
+                            "id" => "wikipress-wiki-slug",
+                            "class" => "w-100",
+                        ]
+                    );
                 },
                 "description" => __("Unique slug used in the wiki URL and routing.", "wikipress"),
                 "hint" => __("Leave blank to auto-generate a slug from the wiki name.", "wikipress"),
@@ -789,11 +797,15 @@ class Wikis extends WikiManager {
                 "label" => __("Wiki Description", "wikipress"),
                 "field_id" => "wikipress-wiki-excerpt",
                 "renderer" => function () use ($wiki_data) {
-                    return FormFieldHelper::textarea("wikipress_wiki[excerpt]", $wiki_data["excerpt"], [
-                        "id" => "wikipress-wiki-excerpt",
-                        "rows" => 4,
-                        "class" => "w-100",
-                    ]);
+                    return FormFieldHelper::textarea(
+                        "wikipress_wiki[excerpt]", 
+                        $wiki_data["excerpt"], 
+                        [
+                            "id" => "wikipress-wiki-excerpt",
+                            "rows" => 4,
+                            "class" => "w-100",
+                        ]
+                    );
                 },
                 "description" => __("Short summary that explains the purpose of the wiki.", "wikipress"),
                 "hint" => __(
@@ -806,16 +818,19 @@ class Wikis extends WikiManager {
                 "label" => __("Wiki Category", "wikipress"),
                 "field_id" => "wikipress-wiki-category",
                 "renderer" => function () use ($wiki_data) {
-                    return FormFieldHelper::bootstrap_multiselect("wikipress_wiki[category]", [
-                        "data" => $category_options,
-                        "selected" => $category_selected,
-                        "id" => "wikipress-wiki-category",
-                        "live_search" => true,
-                        "show_selected_tags" => true,
-                        "open_options" => true,
-                        "live_search_placeholder" => "Search forcategories",
-                        "placeholder" => "Search for categories",
-                    ]);
+                    return FormFieldHelper::bootstrap_multiselect(
+                        "wikipress_wiki[category]", 
+                        [
+                            "data" => $category_options,
+                            "selected" => $category_selected,
+                            "id" => "wikipress-wiki-category",
+                            "live_search" => true,
+                            "show_selected_tags" => true,
+                            "open_options" => true,
+                            "live_search_placeholder" => "Search forcategories",
+                            "placeholder" => "Search for categories",
+                        ]
+                    );
                 },
                 "description" => __("Main content of the wiki.", "wikipress"),
                 "hint" => __("Provide the detailed content for this wiki.", "wikipress"),
@@ -825,16 +840,19 @@ class Wikis extends WikiManager {
                 "label" => __("Wiki Tags", "wikipress"),
                 "field_id" => "wikipress-wiki-tags",
                 "renderer" => function () use ($wiki_data) {
-                    return FormFieldHelper::bootstrap_multiselect("wikipress_wiki[tags]", [
-                        "data" => $tag_options,
-                        "selected" => $tag_selected,
-                        "id" => "wikipress-wiki-tags",
-                        "live_search" => true,
-                        "show_selected_tags" => true,
-                        "open_options" => true,
-                        "live_search_placeholder" => "Search or create tags",
-                        "placeholder" => "Search or create tags",
-                    ]);
+                    return FormFieldHelper::bootstrap_multiselect(
+                        "wikipress_wiki[tags]", 
+                        [
+                            "data" => $tag_options,
+                            "selected" => $tag_selected,
+                            "id" => "wikipress-wiki-tags",
+                            "live_search" => true,
+                            "show_selected_tags" => true,
+                            "open_options" => true,
+                            "live_search_placeholder" => "Search or create tags",
+                            "placeholder" => "Search or create tags",
+                        ]
+                    );
                 },
                 "description" => __("Tags associated with the wiki.", "wikipress"),
                 "hint" => __("Select or create relevant tags for this wiki.", "wikipress"),
@@ -930,25 +948,32 @@ class Wikis extends WikiManager {
                 "field_id" => "wikipress-wiki-permalink",
                 "hidden" => empty($settings["permalink_override"]),
                 "renderer" => function () use ($settings, $permalink_token_definitions) {
-                    $html = FormFieldHelper::text_input("wikipress_wiki[settings][permalink]", $settings["permalink"], [
-                        "id" => "wikipress-wiki-permalink",
-                        "class" => "w-100",
-                        "data-permalink-field" => "permalink",
-                    ]);
+                    $html = FormFieldHelper::text_input(
+                        "wikipress_wiki[settings][permalink]", 
+                        $settings["permalink"], 
+                        [
+                            "id" => "wikipress-wiki-permalink",
+                            "class" => "w-100",
+                            "data-permalink-field" => "permalink",
+                        ]
+                    );
 
                     $html .=
                         '<div class="wikipress-permalink-tokens mt-2" aria-label="' .
                         esc_attr__("Available permalink tokens", "wikipress") .
                         '">';
                     foreach ($permalink_token_definitions as $token => $description) {
-                        $html .= FormFieldHelper::button($token, [
-                            "class" => "btn-sm btn-outline-secondary me-1 mb-1",
-                            "type" => "button",
-                            "attributes" => [
-                                "data-permalink-token" => $token,
-                                "title" => $description,
-                            ],
-                        ]);
+                        $html .= FormFieldHelper::button(
+                            $token, 
+                            [
+                                "class" => "btn-sm btn-outline-secondary me-1 mb-1",
+                                "type" => "button",
+                                "attributes" => [
+                                    "data-permalink-token" => $token,
+                                    "title" => $description,
+                                ],
+                            ]
+                        );
                     }
                     $html .= "</div>";
                     $html .=
@@ -1051,16 +1076,16 @@ class Wikis extends WikiManager {
 			<tbody>
 				<?php foreach ($rows as $row): ?>
 					<?php
-     $field_name = $row["name"] ?? "";
-     $field_label = $row["label"] ?? "";
-     $field_renderer = $row["renderer"] ?? null;
-     $field_description = $row["description"] ?? "";
-     $field_hint = $row["hint"] ?? "";
-     $field_id =
-         $row["field_id"] ??
-         "wikipress-" . str_replace(["[", "]", "_"], "-", sanitize_key(str_replace("wikipress_", "", $field_name)));
-     $field_html = is_callable($field_renderer) ? (string) call_user_func($field_renderer) : "";
-     ?>
+                        $field_name = $row["name"] ?? "";
+                        $field_label = $row["label"] ?? "";
+                        $field_renderer = $row["renderer"] ?? null;
+                        $field_description = $row["description"] ?? "";
+                        $field_hint = $row["hint"] ?? "";
+                        $field_id =
+                            $row["field_id"] ??
+                            "wikipress-" . str_replace(["[", "]", "_"], "-", sanitize_key(str_replace("wikipress_", "", $field_name)));
+                        $field_html = is_callable($field_renderer) ? (string) call_user_func($field_renderer) : "";
+                    ?>
                     <tr<?php echo !empty($row["hidden"]) ? " hidden" : ""; ?>>
                         <th scope="row" class="align-top text-wrap pe-4" style="width: 35%;" >
                             <?php echo wp_kses_post(
@@ -1106,34 +1131,49 @@ class Wikis extends WikiManager {
 						<div class="modal-body">
 							<h5 data-actions-modal-body><?php esc_html_e("Are you sure you want to continue?", "wikipress"); ?></h5>
 							<div data-actions-wiki-confirmation hidden>
-								<p><?php echo FormFieldHelper::label(
-            "confirm_delete_wiki_pages",
-            __("Do you wish to delete the pages attached to this wiki?", "wikipress"),
-            [
-                "id" => "confirm_delete_wiki_pages",
-                "description" => __(
-                    "By checking this, you will permanently delete all pages attached to this wiki.",
-                    "wikipress",
-                ),
-            ],
-        ); ?></p>
-								<p><?php echo FormFieldHelper::switch("confirm_delete_wiki_pages", true, __("Delete attached pages", "wikipress"), [
-            "id" => "confirm_delete_wiki_pages",
-            "checked" => true,
-        ]); ?></p>
+								<p>
+                                    <?php echo FormFieldHelper::label(
+                                        "confirm_delete_wiki_pages",
+                                        __("Do you wish to delete the pages attached to this wiki?", "wikipress"),
+                                        [
+                                            "id" => "confirm_delete_wiki_pages",
+                                            "description" => __(
+                                                "By checking this, you will permanently delete all pages attached to this wiki.",
+                                                "wikipress",
+                                            ),
+                                        ],
+                                    ); ?>
+                                </p>
+								<p>
+                                    <?php echo FormFieldHelper::switch(
+                                        "confirm_delete_wiki_pages", 
+                                        true, 
+                                        __("Delete attached pages", "wikipress"), 
+                                        [
+                                            "id" => "confirm_delete_wiki_pages",
+                                            "checked" => true,
+                                        ]
+                                    ); ?>
+                                </p>
 							</div>
 						</div>
 						<div class="modal-footer">
-							<?php echo FormFieldHelper::button(__("Cancel", "wikipress"), [
-           "type" => "button",
-           "class" => "btn btn-outline-secondary",
-           "data-bs-dismiss" => "modal",
-       ]); ?>
-							<?php echo FormFieldHelper::button(__("Delete", "wikipress"), [
-           "type" => "submit",
-           "class" => "btn btn-outline-danger",
-           "data-actions-modal-submit" => "",
-       ]); ?>
+							<?php echo FormFieldHelper::button(
+                                __("Cancel", "wikipress"), 
+                                [
+                                    "type" => "button",
+                                    "class" => "btn btn-outline-secondary",
+                                    "data-bs-dismiss" => "modal",
+                                ]
+                            ); ?>
+							<?php echo FormFieldHelper::button(
+                                __("Delete", "wikipress"), 
+                                [
+                                    "type" => "submit",
+                                    "class" => "btn btn-outline-danger",
+                                    "data-actions-modal-submit" => "",
+                                ]
+                            ); ?>
 						</div>
 					</form>
 				</div>
