@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'mrtrilb/wikipress',
-        'pretty_version' => 'dev-Master',
-        'version' => 'dev-Master',
-        'reference' => '36c0cdb196d6a4a7c31a56162f1aa72cbcf2f937',
+        'pretty_version' => 'dev-Deploy',
+        'version' => 'dev-Deploy',
+        'reference' => '8c6d88bd0f3dd7d8e28e625c6856349d0d0fbed0',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'antecedent/patchwork' => array(
-            'pretty_version' => '2.2.5',
-            'version' => '2.2.5.0',
-            'reference' => '1ea49951bdf0d2d7c0bd436ffd95215e08ed30ed',
+            'pretty_version' => '2.2.6',
+            'version' => '2.2.6.0',
+            'reference' => 'd588654e5c1304810b038db2b5c98d39b6f76c61',
             'type' => 'library',
             'install_path' => __DIR__ . '/../antecedent/patchwork',
             'aliases' => array(),
@@ -110,9 +110,9 @@
             'dev_requirement' => true,
         ),
         'mrtrilb/wikipress' => array(
-            'pretty_version' => 'dev-Master',
-            'version' => 'dev-Master',
-            'reference' => '36c0cdb196d6a4a7c31a56162f1aa72cbcf2f937',
+            'pretty_version' => 'dev-Deploy',
+            'version' => 'dev-Deploy',
+            'reference' => '8c6d88bd0f3dd7d8e28e625c6856349d0d0fbed0',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
