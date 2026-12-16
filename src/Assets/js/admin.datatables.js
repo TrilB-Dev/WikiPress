@@ -23,8 +23,8 @@ const instances = new WeakMap();
 const selections = new WeakMap();
 
 function parseOptions(element) {
-  const raw = element.dataset.wikipressDatatableOptions
-    || element.dataset.wikipressDatatablesOptions;
+  const raw = element.dataset.modpressDatatableOptions
+    || element.dataset.modpressDatatablesOptions;
 
   if (!raw) {
     return {};
@@ -33,7 +33,7 @@ function parseOptions(element) {
   try {
     return JSON.parse(raw);
   } catch (error) {
-    console.error('[WikiPress] Invalid DataTables options', {
+    console.error('[ModPress] Invalid DataTables options', {
       table: element.id || element,
       error,
     });
@@ -43,7 +43,7 @@ function parseOptions(element) {
 
 function initializeTable(element) {
   if (!(element instanceof HTMLTableElement)) {
-    console.error('[WikiPress] DataTables target is not a table', element);
+    console.error('[ModPress] DataTables target is not a table', element);
     return null;
   }
 
@@ -61,23 +61,23 @@ function initializeTable(element) {
     instances.set(element, instance);
     selections.set(element, new Set());
     bindCheckboxSelection(element, instance);
-    element.dispatchEvent(new CustomEvent('wikipress:datatables:initialized', {
+    element.dispatchEvent(new CustomEvent('modpress:datatables:initialized', {
       detail: { instance, table: element },
     }));
     return instance;
   } catch (error) {
-    console.error('[WikiPress] DataTable initialization failed', {
+    console.error('[ModPress] DataTable initialization failed', {
       table: element.id || element,
       options,
       error,
     });
-    element.classList.add('wikipress-datatables-error');
+    element.classList.add('modpress-datatables-error');
     return null;
   }
 }
 
 function bindCheckboxSelection(element, instance) {
-  if (!element.querySelector('.wikipress-select-all')) {
+  if (!element.querySelector('.modpress-select-all')) {
     return;
   }
 
@@ -85,7 +85,7 @@ function bindCheckboxSelection(element, instance) {
   selections.set(element, selected);
 
   const dispatchSelection = () => {
-    element.dispatchEvent(new CustomEvent('wikipress:datatables:selectionchange', {
+    element.dispatchEvent(new CustomEvent('modpress:datatables:selectionchange', {
       detail: {
         instance,
         table: element,
@@ -95,11 +95,11 @@ function bindCheckboxSelection(element, instance) {
   };
 
   const syncCheckboxes = () => {
-    const checkboxes = Array.from(element.querySelectorAll('tbody .wikipress-row-checkbox'));
+    const checkboxes = Array.from(element.querySelectorAll('tbody .modpress-row-checkbox'));
     checkboxes.forEach((checkbox) => {
       checkbox.checked = selected.has(String(checkbox.value || '').trim());
     });
-    const header = element.querySelector('thead .wikipress-select-all');
+    const header = element.querySelector('thead .modpress-select-all');
     if (header) {
       header.checked = checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked);
       header.indeterminate = !header.checked && checkboxes.some((checkbox) => checkbox.checked);
@@ -107,7 +107,7 @@ function bindCheckboxSelection(element, instance) {
   };
 
   element.addEventListener('change', (event) => {
-    const checkbox = event.target.closest('.wikipress-row-checkbox');
+    const checkbox = event.target.closest('.modpress-row-checkbox');
     if (checkbox) {
       const id = String(checkbox.value || '').trim();
       if (checkbox.checked) {
@@ -124,9 +124,9 @@ function bindCheckboxSelection(element, instance) {
       return;
     }
 
-    const header = event.target.closest('.wikipress-select-all');
+    const header = event.target.closest('.modpress-select-all');
     if (header) {
-      element.querySelectorAll('tbody .wikipress-row-checkbox').forEach((checkbox) => {
+      element.querySelectorAll('tbody .modpress-row-checkbox').forEach((checkbox) => {
         const id = String(checkbox.value || '').trim();
         checkbox.checked = header.checked;
         checkbox.checked ? selected.add(id) : selected.delete(id);
@@ -145,12 +145,12 @@ function bindCheckboxSelection(element, instance) {
 }
 
 function initializeAll(root = document) {
-  root.querySelectorAll('table[data-wikipress-datatable="true"]').forEach((element) => {
+  root.querySelectorAll('table[data-modpress-datatable="true"]').forEach((element) => {
     initializeTable(element);
   });
 }
 
-window.WikiPressDataTables = Object.freeze({
+window.ModPressDataTables = Object.freeze({
   initializeAll,
   initializeTable,
   getInstance(element) {
@@ -164,10 +164,10 @@ window.WikiPressDataTables = Object.freeze({
       return;
     }
     selections.get(element)?.clear();
-    element.querySelectorAll('.wikipress-row-checkbox').forEach((checkbox) => {
+    element.querySelectorAll('.modpress-row-checkbox').forEach((checkbox) => {
       checkbox.checked = false;
     });
-    const header = element.querySelector('thead .wikipress-select-all');
+    const header = element.querySelector('thead .modpress-select-all');
     if (header) {
       header.checked = false;
       header.indeterminate = false;
