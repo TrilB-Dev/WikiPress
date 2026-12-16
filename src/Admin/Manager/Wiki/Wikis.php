@@ -536,6 +536,7 @@ class Wikis extends WikiManager {
                 'query_args' => array(
                     'orderby' => 'title',
                     'order' => 'ASC',
+                    'post_parent' => $wiki_id,
                 ),
                 'processing' => true,
                 'pageLength' => 25,
@@ -543,6 +544,7 @@ class Wikis extends WikiManager {
                 'order' => array( array( 0, 'asc' ) ),
                 'responsive' => true,
                 'checkboxSelection' => true,
+                'row_callback' => array( self::class, 'format_wiki_page_datatable_row' ),
             ),
         );
         echo "</div></div>";
