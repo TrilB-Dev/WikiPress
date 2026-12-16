@@ -561,7 +561,12 @@ class Wikis extends WikiManager {
 		$author = get_userdata($wikis->post_author);
 		$page_count = PostHelper::count_pages($wikis->ID, "wp_wiki_page", "any", "_wp_wiki_parent");
 
-		$row["checkbox"] = '';
+		$row["checkbox"] =
+			'<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="wiki_ids[]" value="' .
+			esc_attr((string) $wikis->ID) .
+			'" aria-label="' .
+			esc_attr(sprintf(__("Select wiki %s", "wikipress"), get_the_title($wikis))) .
+			'" />';
 		$row["name"] = '<div class="fw-semibold">' . esc_html(get_the_title($wikis)) . '</div>';
 		$row["author"] = esc_html($author ? $author->display_name : __("Unknown owner", "wikipress"));
 		$row["pages"] = (string) $page_count;

@@ -357,6 +357,9 @@ final class DataTablesHelper {
                         "table_id" => sanitize_html_class(
                             (string) ($request["table_id"] ?? ($server_config["table_id"] ?? "")),
                         ),
+                        "row_callback" => $server_config["row_callback"] ?? null,
+                        "where_callback" => $server_config["where_callback"] ?? null,
+                        "column_formatters" => $server_config["column_formatters"] ?? [],
                     ];
                     return self::server_response($resolved_config, $request);
                 },
@@ -879,6 +882,14 @@ final class DataTablesHelper {
                 $row[$key] = self::wp_post_field_value($post, $field, $column["meta_key"]);
             }
             $row = apply_filters("wikipress_datatables_post_row", $row, $post, $request, $config);
+            $dynamic_filter = "wp_wiki" === $post->post_type
+                ? "wikipress_datatables_wiki_post_row"
+                : ("wp_wiki_page" === $post->post_type
+                    ? "wikipress_datatables_wiki_page_post_row"
+                    : "");
+            if ("" !== $dynamic_filter) {
+                $row = apply_filters($dynamic_filter, $row, $post, $request, $config);
+            }
             $data[] = $row;
         }
 
