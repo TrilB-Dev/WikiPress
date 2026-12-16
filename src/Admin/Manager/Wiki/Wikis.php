@@ -583,7 +583,8 @@ class Wikis extends WikiManager {
                 ]
             ) .
 			FormFieldHelper::button(
-                FAHelper::faicon("trash"), [
+                FAHelper::faicon("trash"), 
+                [
                     "type" => "button",
                     "class" => "btn btn-outline-danger btn-sm",
                     "data-bs-toggle" => "modal",
