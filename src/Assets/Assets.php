@@ -229,26 +229,29 @@ class Assets {
         $group = RequestHelper::get_key("group", "");
         $tab = RequestHelper::get_key("tab", "");
         $registered = [];
-        $registered = $this->merge_registered_assets(
-            $registered,
-            $this->pages[$page] ?? [],
-        );
+        $registered = $this->merge_registered_assets($registered, $this->pages[$page] ?? []);
         if ("" !== $group) {
-            $registered = $this->merge_registered_assets(
-                $registered,
-                $this->groups[$group] ?? [],
-            );
+            $registered = $this->merge_registered_assets($registered, $this->groups[$group] ?? []);
         }
         if ("" !== $tab) {
-            $registered = $this->merge_registered_assets(
-                $registered,
-                $this->tabs[$tab] ?? [],
-            );
+            $registered = $this->merge_registered_assets($registered, $this->tabs[$tab] ?? []);
         }
         $base = apply_filters("wikipress_base_assets", [], "admin");
         $this->enqueue_registered("admin", [
             "styles" => array_merge($base["styles"] ?? [], $registered["styles"] ?? []),
-            "scripts" => array_merge($base["scripts"] ?? [], $registered["scripts"] ?? []),
+            "scripts" => array_merge(
+                $base["scripts"] ?? [],
+                [
+                    [
+                        "handle" => "wikipress-admin-ajax",
+                        "src" => WIKIPRESS_ASSETS_URL . "/dist/js/admin.ajax.js",
+                        "version" => WIKIPRESS_VERSION,
+                        "deps" => ["wikipress-bootstrap"],
+                        "in_footer" => true,
+                    ],
+                ],
+                $registered["scripts"] ?? [],
+            ),
         ]);
     }
     /**
@@ -276,8 +279,8 @@ class Assets {
         $target["scripts"] = array_merge($target["scripts"] ?? [], $source["scripts"] ?? []);
 
         foreach (["styles", "scripts"] as $type) {
-            $seen = array();
-            $unique = array();
+            $seen = [];
+            $unique = [];
             foreach ($target[$type] ?? [] as $asset) {
                 $handle = (string) ($asset["handle"] ?? "");
                 if ("" !== $handle && isset($seen[$handle])) {
@@ -354,13 +357,22 @@ class Assets {
             $settings_config = [
                 "ajaxUrl" => admin_url("admin-ajax.php"),
                 "nonce" => wp_create_nonce("wikipress_settings_tabs"),
-                "pluginNonce" => wp_create_nonce("wikipress_plugin_toggle"),
-                "pluginSettingsNonce" => wp_create_nonce("wikipress_save_plugin_settings"),
+                "pluginNonce" => wp_create_nonce("wp_rest"),
+                "pluginSettingsNonce" => wp_create_nonce("wp_rest"),
+                "restUrl" => rest_url("wikipress/v1/"),
+                "restNonce" => wp_create_nonce("wp_rest"),
             ];
             foreach (["wikipress-admin-settings", "wikipress-admin-plugins"] as $handle) {
                 if (wp_script_is($handle, "enqueued")) {
                     LoaderHelper::localize_script($handle, "wikipressSettingsTabs", $settings_config);
                 }
+            }
+            if (wp_script_is("wikipress-admin-ajax", "enqueued")) {
+                LoaderHelper::localize_script("wikipress-admin-ajax", "wikipressManager", [
+                    "restUrl" => rest_url("wikipress/v1/"),
+                    "restNonce" => wp_create_nonce("wp_rest"),
+                    "nonce" => wp_create_nonce("wp_rest"),
+                ]);
             }
         }
         if (

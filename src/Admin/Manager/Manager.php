@@ -119,6 +119,10 @@ abstract class Manager {
      */
     protected function assets(string $bundle): array {
         $bundle_name = $this->resolve_bundle_name($bundle);
+        $script_dependencies = ["wikipress-bootstrap", "wikipress-admin-ui"];
+        if (in_array($bundle, ["settings", "plugins"], true)) {
+            $script_dependencies[] = "wikipress-admin-ajax";
+        }
 
         return [
             "styles" => [],
@@ -126,7 +130,7 @@ abstract class Manager {
                 [
                     "handle" => "wikipress-admin-" . $bundle,
                     "src" => WIKIPRESS_ASSETS_URL . "/dist/js/" . $bundle_name . ".js",
-                    "deps" => ["wikipress-bootstrap", "wikipress-admin-ui"],
+                    "deps" => array_values(array_unique($script_dependencies)),
                     "in_footer" => true,
                 ],
             ],
