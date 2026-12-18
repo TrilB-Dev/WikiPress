@@ -52,7 +52,7 @@ final class SettingsLayout {
 						role="tab" 
 						aria-controls="wikipress-layout-search" 
 						aria-selected="<?php echo 'search' === $section ? 'true' : 'false'; ?>">
-						<?php esc_html_e( 'Mod Search', 'wikipress' ); ?>
+						<?php esc_html_e( 'Wiki Search', 'wikipress' ); ?>
 					</a>
 					<a 
 						href="<?php echo esc_url( admin_url( 'admin.php?page=wikipress&group=settings&tab=layout&s=sidebar' ) ); ?>" 
@@ -61,7 +61,7 @@ final class SettingsLayout {
 						role="tab" 
 						aria-controls="wikipress-layout-sidebar" 
 						aria-selected="<?php echo 'sidebar' === $section ? 'true' : 'false'; ?>">
-						<?php esc_html_e( 'Mod Sidebar', 'wikipress' ); ?>
+						<?php esc_html_e( 'Wiki Sidebar', 'wikipress' ); ?>
 					</a>
 					<a 
 						href="<?php echo esc_url( admin_url( 'admin.php?page=wikipress&group=settings&tab=layout&s=page' ) ); ?>" 
@@ -70,7 +70,7 @@ final class SettingsLayout {
 						role="tab" 
 						aria-controls="wikipress-layout-page" 
 						aria-selected="<?php echo 'page' === $section ? 'true' : 'false'; ?>">
-						<?php esc_html_e( 'Mod Page', 'wikipress' ); ?>
+						<?php esc_html_e( 'Wiki Page', 'wikipress' ); ?>
 					</a>
 				</div>
 			</nav>
@@ -115,10 +115,10 @@ final class SettingsLayout {
 						<th scope="row">
 							<?php echo FormFieldHelper::label( 
 								'wikipress-layout-show-search', 
-								__( 'Enable Mod Search', 'wikipress' ), 
+								__( 'Enable Wiki Search', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display the Mod search interface.', 'wikipress' ), 
-									'tooltip' => __( 'Search is one of the fastest ways to find content in a large Mod.', 'wikipress' ) 
+									'description' => __( 'Display the Wiki search interface.', 'wikipress' ), 
+									'tooltip' => __( 'Search is one of the fastest ways to find content in a large Wiki.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -140,7 +140,7 @@ final class SettingsLayout {
 								'wikipress-layout-show-breadcrumbs', 
 								__( 'Show Breadcrumbs', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display the current Mod hierarchy.', 'wikipress' ), 
+									'description' => __( 'Display the current Wiki hierarchy.', 'wikipress' ), 
 									'tooltip' => __( 'Breadcrumbs connect the current page to its parent structure.', 'wikipress' ) 
 								] 
 							); ?>
@@ -161,10 +161,10 @@ final class SettingsLayout {
 						<th scope="row">
 							<?php echo FormFieldHelper::label( 
 								'wikipress-layout-show-sidebar', 
-								__( 'Show Mod Sidebar', 'wikipress' ), 
+								__( 'Show Wiki Sidebar', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display the Mod navigation sidebar.', 'wikipress' ), 
-									'tooltip' => __( 'The sidebar keeps parent and child Mod pages discoverable.', 'wikipress' ) 
+									'description' => __( 'Display the Wiki navigation sidebar.', 'wikipress' ), 
+									'tooltip' => __( 'The sidebar keeps parent and child Wiki pages discoverable.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -211,7 +211,7 @@ final class SettingsLayout {
 						<td>
 							<?php echo FormFieldHelper::input( 
 								'wikipress_layout[search_placeholder]', 
-								isset( $values['search_placeholder'] ) ? (string) $values['search_placeholder'] : 'Search the Mod', 
+								isset( $values['search_placeholder'] ) ? (string) $values['search_placeholder'] : 'Search the Wiki', 
 								[ 
 									'id' => 'wikipress-layout-search-placeholder', 
 									'type' => 'text', 
@@ -249,7 +249,7 @@ final class SettingsLayout {
 								'wikipress-layout-search-scope', 
 								__( 'Search Scope', 'wikipress' ), 
 								[ 
-									'description' => __( 'Choose which parts of Mod pages are searched.', 'wikipress' ), 
+									'description' => __( 'Choose which parts of Wiki pages are searched.', 'wikipress' ), 
 									'tooltip' => __( 'Searching titles and content gives visitors the broadest results.', 'wikipress' ) 
 								] 
 							); ?>
@@ -275,7 +275,7 @@ final class SettingsLayout {
 								'wikipress-layout-search-no-results-message', 
 								__( 'No Results Message', 'wikipress' ), 
 								[ 
-									'description' => __( 'Message shown when a Mod search returns no results.', 'wikipress' ), 
+									'description' => __( 'Message shown when a Wiki search returns no results.', 'wikipress' ), 
 									'tooltip' => __( 'Give visitors a useful next step instead of leaving the result area empty.', 'wikipress' ) 
 								] 
 							); ?>
@@ -283,7 +283,7 @@ final class SettingsLayout {
 						<td>
 							<?php echo FormFieldHelper::input( 
 								'wikipress_layout[search_no_results_message]', 
-								isset( $values['search_no_results_message'] ) ? (string) $values['search_no_results_message'] : 'No Mod pages found.', 
+								isset( $values['search_no_results_message'] ) ? (string) $values['search_no_results_message'] : 'No Wiki pages found.', 
 								[ 
 									'id' => 'wikipress-layout-search-no-results-message', 
 									'type' => 'text', 
@@ -349,7 +349,7 @@ final class SettingsLayout {
 								__( 'Live Search Results', 'wikipress' ), 
 								[ 
 									'description' => __( 'Update suggestions while visitors type.', 'wikipress' ), 
-									'tooltip' => __( 'Live results make large Mods easier to browse.', 'wikipress' ) 
+									'tooltip' => __( 'Live results make large Wikis easier to browse.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -386,9 +386,9 @@ final class SettingsLayout {
 						<th scope="row">
 							<?php echo FormFieldHelper::label( 
 								'wikipress-layout-sidebar-show-sidebar', 
-								__( 'Show Mod Sidebar', 'wikipress' ), 
+								__( 'Show Wiki Sidebar', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display the Mod navigation sidebar on Mod pages.', 'wikipress' ), 
+									'description' => __( 'Display the Wiki navigation sidebar on Wiki pages.', 'wikipress' ), 
 									'tooltip' => __( 'The sidebar is the primary navigation structure for WikiPress.', 'wikipress' ) 
 								] 
 							); ?>
@@ -411,7 +411,7 @@ final class SettingsLayout {
 								'wikipress-layout-sidebar-position', 
 								__( 'Sidebar Position', 'wikipress' ), 
 								[ 
-									'description' => __( 'Choose which side of the page contains the Mod navigation.', 'wikipress' ), 
+									'description' => __( 'Choose which side of the page contains the Wiki navigation.', 'wikipress' ), 
 									'tooltip' => __( 'Use the position that best matches your site layout.', 'wikipress' ) 
 								] 
 							); ?>
@@ -436,7 +436,7 @@ final class SettingsLayout {
 								'wikipress-layout-sidebar-width', 
 								__( 'Sidebar Width', 'wikipress' ), 
 								[ 
-									'description' => __( 'Set the preferred width of the Mod navigation sidebar in pixels.', 'wikipress' ), 
+									'description' => __( 'Set the preferred width of the Wiki navigation sidebar in pixels.', 'wikipress' ), 
 									'tooltip' => __( 'Allow enough room for long category names without crowding the content.', 'wikipress' ) 
 								] 
 							); ?>
@@ -461,8 +461,8 @@ final class SettingsLayout {
 								'wikipress-layout-sidebar-sticky', 
 								__( 'Sticky Sidebar', 'wikipress' ), 
 								[ 
-									'description' => __( 'Keep the Mod navigation visible while the page scrolls.', 'wikipress' ), 
-									'tooltip' => __( 'Sticky navigation is useful for long Mod pages.', 'wikipress' ) 
+									'description' => __( 'Keep the Wiki navigation visible while the page scrolls.', 'wikipress' ), 
+									'tooltip' => __( 'Sticky navigation is useful for long Wiki pages.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -484,7 +484,7 @@ final class SettingsLayout {
 								'wikipress-layout-sidebar-show-categories', 
 								__( 'Show Categories', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display Mod categories in the navigation.', 'wikipress' ), 
+									'description' => __( 'Display Wiki categories in the navigation.', 'wikipress' ), 
 									'tooltip' => __( 'Disable this when navigation is provided by a custom component.', 'wikipress' ) 
 								] 
 							); ?>
@@ -531,7 +531,7 @@ final class SettingsLayout {
 								__( 'Expand Categories', 'wikipress' ), 
 								[ 
 									'description' => __( 'Show child categories when the sidebar loads.', 'wikipress' ), 
-									'tooltip' => __( 'Disable this for Mods with many nested categories.', 'wikipress' ) 
+									'tooltip' => __( 'Disable this for Wikis with many nested categories.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -553,7 +553,7 @@ final class SettingsLayout {
 								'wikipress-layout-sidebar-show-page-count', 
 								__( 'Show Page Counts', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display page counts beside Mod navigation items.', 'wikipress' ), 
+									'description' => __( 'Display page counts beside Wiki navigation items.', 'wikipress' ), 
 									'tooltip' => __( 'Page counts provide a quick overview of navigation depth.', 'wikipress' ) 
 								] 
 							); ?>
@@ -593,7 +593,7 @@ final class SettingsLayout {
 								'wikipress-layout-page-show-title', 
 								__( 'Show Page Title', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display the Mod page title above its content.', 'wikipress' ), 
+									'description' => __( 'Display the Wiki page title above its content.', 'wikipress' ), 
 									'tooltip' => __( 'Disable this when your page template already renders the title.', 'wikipress' ) 
 								] 
 							); ?>
@@ -616,7 +616,7 @@ final class SettingsLayout {
 								'wikipress-layout-page-show-breadcrumbs', 
 								__( 'Show Breadcrumbs', 'wikipress' ), 
 								[ 
-									'description' => __( 'Show the Mod hierarchy above the page content.', 'wikipress' ), 
+									'description' => __( 'Show the Wiki hierarchy above the page content.', 'wikipress' ), 
 									'tooltip' => __( 'Breadcrumbs help visitors understand where the current page belongs.', 'wikipress' ) 
 								] 
 							); ?>
@@ -671,7 +671,7 @@ final class SettingsLayout {
 							<?php echo FormFieldHelper::select( 
 								'wikipress_layout[page_toc_position]', 
 								[ 
-									'sidebar' => __( 'Mod Sidebar', 'wikipress' ), 
+									'sidebar' => __( 'Wiki Sidebar', 'wikipress' ), 
 									'content' => __( 'Above Page Content', 'wikipress' ) 
 								], 
 								isset( $values['page_toc_position'] ) ? (string) $values['page_toc_position'] : 'sidebar', 
@@ -737,7 +737,7 @@ final class SettingsLayout {
 								'wikipress-layout-page-show-last-updated', 
 								__( 'Show Last Updated Date', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display when the Mod page was last updated.', 'wikipress' ), 
+									'description' => __( 'Display when the Wiki page was last updated.', 'wikipress' ), 
 									'tooltip' => __( 'This reassures visitors that the page is maintained.', 'wikipress' ) 
 								] 
 							); ?>
@@ -760,8 +760,8 @@ final class SettingsLayout {
 								'wikipress-layout-page-show-author', 
 								__( 'Show Page Author', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display the author of the Mod page.', 'wikipress' ), 
-									'tooltip' => __( 'Useful when Mods are maintained by multiple contributors.', 'wikipress' ) 
+									'description' => __( 'Display the author of the Wiki page.', 'wikipress' ), 
+									'tooltip' => __( 'Useful when Wikis are maintained by multiple contributors.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -831,8 +831,8 @@ final class SettingsLayout {
 								'wikipress-layout-page-show-feedback', 
 								__( 'Show Page Feedback', 'wikipress' ), 
 								[ 
-									'description' => __( 'Ask visitors whether the Mod page was helpful.', 'wikipress' ), 
-									'tooltip' => __( 'Feedback gives Mod maintainers a simple quality signal.', 'wikipress' ) 
+									'description' => __( 'Ask visitors whether the Wiki page was helpful.', 'wikipress' ), 
+									'tooltip' => __( 'Feedback gives Wiki maintainers a simple quality signal.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -854,8 +854,8 @@ final class SettingsLayout {
 								'wikipress-layout-page-show-navigation', 
 								__( 'Show Previous and Next Links', 'wikipress' ), 
 								[ 
-									'description' => __( 'Add navigation links between related Mod pages.', 'wikipress' ), 
-									'tooltip' => __( 'This gives visitors another way to move through a Mod.', 'wikipress' ) 
+									'description' => __( 'Add navigation links between related Wiki pages.', 'wikipress' ), 
+									'tooltip' => __( 'This gives visitors another way to move through a Wiki.', 'wikipress' ) 
 								] 
 							); ?>
 						</th>
@@ -877,7 +877,7 @@ final class SettingsLayout {
 								'wikipress-layout-page-show-related', 
 								__( 'Show Related Pages', 'wikipress' ), 
 								[ 
-									'description' => __( 'Display related Mod pages below the current page.', 'wikipress' ), 
+									'description' => __( 'Display related Wiki pages below the current page.', 'wikipress' ), 
 									'tooltip' => __( 'Related pages encourage visitors to continue exploring.', 'wikipress' ) 
 								] 
 							); ?>

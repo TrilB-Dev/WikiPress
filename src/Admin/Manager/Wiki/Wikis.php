@@ -467,6 +467,7 @@ class Wikis extends WikiManager {
                 'order' => array( array( 0, 'asc' ) ),
                 'responsive' => true,
                 'checkboxSelection' => true,
+                'row_callback' => [self::class, 'format_wiki_datatable_row'],
             ],
         );
         echo "</div></div>";
@@ -479,6 +480,7 @@ class Wikis extends WikiManager {
      * @since 1.0.0
      */
     private function render_wiki_page_table(array $wiki_pages): void {
+        $wiki_id = absint($_GET["wiki_id"] ?? ($_GET["wiki"] ?? 0));
         $wiki_id = absint($_GET["wiki_id"] ?? ($_GET["wiki"] ?? 0));
         echo DataTablesHelper::table(
             "wikipress-wiki-pages-table",
@@ -534,6 +536,7 @@ class Wikis extends WikiManager {
                 'post_status' => 'any',
                 'meta_search_keys' => array( '_wp_wiki_logo', '_wp_wiki_navigation_position', '_wp_wiki_internal_wiki', '_wp_wiki_permalink_override', '_wp_wiki_permalink', '_wp_nav_menu_location', '_wp_nav_menu_id' ),
                 'query_args' => array(
+                    'post_parent' => $wiki_id,
                     'orderby' => 'title',
                     'order' => 'ASC',
                 ),
@@ -543,6 +546,7 @@ class Wikis extends WikiManager {
                 'order' => array( array( 0, 'asc' ) ),
                 'responsive' => true,
                 'checkboxSelection' => true,
+                'row_callback' => [self::class, 'format_wiki_page_datatable_row'],
             ),
         );
         echo "</div></div>";

@@ -230,41 +230,47 @@ final class DataTablesHelper {
 			$handler = $options['handler'] ?? null;
 
 			self::register_ajax( $action, static function ( array $request ) use ( $server_config ): array {
+				$table_id = sanitize_html_class( (string) ( $request['table_id'] ?? $server_config['table_id'] ?? '' ) );
+				$stored_config = '' !== $table_id ? ( self::$table_configs[ $table_id ] ?? array() ) : array();
+				$effective_config = array_merge( $server_config, $stored_config );
+
 				$resolved_config = array(
-					'source' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_source'] ?? $server_config['source'] ?? '' ) ),
-					'taxonomy' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_taxonomy'] ?? $server_config['taxonomy'] ?? '' ) ),
-					'post_type' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_post_type'] ?? $server_config['post_type'] ?? '' ), 'post' ),
+					'source' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_source'] ?? $effective_config['source'] ?? '' ) ),
+					'taxonomy' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_taxonomy'] ?? $effective_config['taxonomy'] ?? '' ) ),
+					'post_type' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_post_type'] ?? $effective_config['post_type'] ?? '' ), 'post' ),
 					'post_status' => isset( $request['wikipress_datatables_post_status'] ) && is_array( $request['wikipress_datatables_post_status'] )
 						? array_values( array_filter( array_map( static function ( $status ): string {
 							return SanitizationHelper::key( $status );
 						}, $request['wikipress_datatables_post_status'] ) ) )
-						: ( is_array( $server_config['post_status'] ?? null )
+						: ( is_array( $effective_config['post_status'] ?? null )
 							? array_values( array_filter( array_map( static function ( $status ): string {
 								return SanitizationHelper::key( $status );
-							}, $server_config['post_status'] ) ) )
-							: SanitizationHelper::key( (string) ( $request['wikipress_datatables_post_status'] ?? $server_config['post_status'] ?? 'publish' ), 'publish' ) ),
+							}, $effective_config['post_status'] ) ) )
+							: SanitizationHelper::key( (string) ( $request['wikipress_datatables_post_status'] ?? $effective_config['post_status'] ?? 'publish' ), 'publish' ) ),
 					'hide_empty' => ( '1' === (string) ( $request['wikipress_datatables_hide_empty'] ?? '' ) ),
 					'meta_search_keys' => isset( $request['wikipress_datatables_meta_search_keys'] ) && is_array( $request['wikipress_datatables_meta_search_keys'] )
 						? array_values( $request['wikipress_datatables_meta_search_keys'] )
-						: (array) ( $server_config['meta_search_keys'] ?? array() ),
+						: (array) ( $effective_config['meta_search_keys'] ?? array() ),
 					'query_args' => isset( $request['wikipress_datatables_query_args'] ) && is_array( $request['wikipress_datatables_query_args'] )
 						? $request['wikipress_datatables_query_args']
-						: (array) ( $server_config['query_args'] ?? array() ),
-					'table' => SanitizationHelper::text( (string) ( $request['wikipress_datatables_table'] ?? $server_config['table'] ?? '' ) ),
-					'primary_key' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_primary_key'] ?? $server_config['primary_key'] ?? 'id' ), 'id' ),
+						: (array) ( $effective_config['query_args'] ?? array() ),
+					'table' => SanitizationHelper::text( (string) ( $request['wikipress_datatables_table'] ?? $effective_config['table'] ?? '' ) ),
+					'primary_key' => SanitizationHelper::key( (string) ( $request['wikipress_datatables_primary_key'] ?? $effective_config['primary_key'] ?? 'id' ), 'id' ),
 					'joins' => isset( $request['wikipress_datatables_joins'] ) && is_array( $request['wikipress_datatables_joins'] )
 						? array_values( $request['wikipress_datatables_joins'] )
-						: (array) ( $server_config['joins'] ?? array() ),
+						: (array) ( $effective_config['joins'] ?? array() ),
 					'where' => isset( $request['wikipress_datatables_where'] ) && is_array( $request['wikipress_datatables_where'] )
 						? array_values( $request['wikipress_datatables_where'] )
-						: (array) ( $server_config['where'] ?? array() ),
+						: (array) ( $effective_config['where'] ?? array() ),
 					'columns' => isset( $request['wikipress_datatables_columns'] ) && is_array( $request['wikipress_datatables_columns'] )
 						? array_values( $request['wikipress_datatables_columns'] )
-						: (array) ( $server_config['columns'] ?? array() ),
-					'nonce_action' => (string) ( $request['wikipress_datatables_nonce_action'] ?? $server_config['nonce_action'] ?? '' ),
-					'nonce_name' => (string) ( $request['wikipress_datatables_nonce_name'] ?? $server_config['nonce_name'] ?? 'nonce' ),
-					'capability' => (string) ( $request['wikipress_datatables_capability'] ?? $server_config['capability'] ?? '' ),
-					'table_id' => sanitize_html_class( (string) ( $request['table_id'] ?? $server_config['table_id'] ?? '' ) ),
+						: (array) ( $effective_config['columns'] ?? array() ),
+					'nonce_action' => (string) ( $request['wikipress_datatables_nonce_action'] ?? $effective_config['nonce_action'] ?? '' ),
+					'nonce_name' => (string) ( $request['wikipress_datatables_nonce_name'] ?? $effective_config['nonce_name'] ?? 'nonce' ),
+					'capability' => (string) ( $request['wikipress_datatables_capability'] ?? $effective_config['capability'] ?? '' ),
+					'row_callback' => $effective_config['row_callback'] ?? null,
+					'table_id' => $table_id,
+					'row_callback' => $server_config['row_callback'] ?? null,
 				);
 				return self::server_response( $resolved_config, $request );
 			}, array(
@@ -739,6 +745,17 @@ final class DataTablesHelper {
 				$row[ $key ] = self::wp_post_field_value( $post, $field, $column['meta_key'] );
 			}
 		$row = apply_filters( 'wikipress_datatables_post_row', $row, $post, $request, $config );
+		$dynamic_filters = array(
+			'wp_wiki' => 'wikipress_datatables_wiki_post_row',
+			'wp_wiki_page' => 'wikipress_datatables_wiki_page_post_row',
+		);
+		$dynamic_filter = $dynamic_filters[ $post->post_type ] ?? '';
+		if ( '' !== $dynamic_filter ) {
+			$row = apply_filters( $dynamic_filter, $row, $post, $request, $config );
+		}
+		if ( isset( $config['row_callback'] ) && is_callable( $config['row_callback'] ) ) {
+			$row = call_user_func( $config['row_callback'], $row, $post, $request, $config );
+		}
 			$data[] = $row;
 		}
 
