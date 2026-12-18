@@ -165,11 +165,11 @@ final class FunctionsSidebar {
 						'link'       => 'wikipress&group=wiki-manager&tab=wikis',
 						'capability' => 'wikipress_manager_wiki_view',
 					],
-					'categories' => [
-						'label'      => __( 'Categories', 'wikipress' ),
+					'folders' => [
+						'label'      => __( 'Folders', 'wikipress' ),
 						'icon'       => 'fa-solid fa-layer-group',
-						'link'       => 'wikipress&group=wiki-manager&tab=categories',
-						'capability' => 'wikipress_manager_categories_view',
+						'link'       => 'wikipress&group=wiki-manager&tab=folders',
+						'capability' => 'wikipress_manager_folders_view',
 					],
 					'tags' => [
 						'label'      => __( 'Tags', 'wikipress' ),

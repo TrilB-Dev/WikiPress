@@ -22,9 +22,9 @@ final class Taxonomies {
      * @since 1.0.0
      */
     public static function register(): void {
-        self::category_taxonomy();
+        self::folder_taxonomy();
         self::tag_taxonomy();
-        self::page_category_taxonomy();
+        self::page_folder_taxonomy();
         self::page_tag_taxonomy();
     }
 
@@ -59,6 +59,12 @@ final class Taxonomies {
                 "show_in_rest" => true,
                 "sanitize_callback" => "rest_sanitize_boolean",
             ],
+            "_wp_wiki_id" => [
+                "type" => "integer",
+                "single" => true,
+                "show_in_rest" => true,
+                "sanitize_callback" => "absint",
+            ],
         ];
     }
 
@@ -68,15 +74,15 @@ final class Taxonomies {
      * @return bool
      * @since 1.0.0
      */
-    public static function category_taxonomy(): bool {
-        if (taxonomy_exists("wp_wiki_category")) {
+    public static function folder_taxonomy(): bool {
+        if (taxonomy_exists("wp_wiki_folder")) {
             return false;
         }
 
-        return Taxonomy::create("wp_wiki_category", [
-            "name" => __("Wiki Categories", "wikipress"),
-            "singular_name" => __("Wiki Category", "wikipress"),
-            "description" => __("Categories used to organize wikis.", "wikipress"),
+        return Taxonomy::create("wp_wiki_folder", [
+            "name" => __("Folders", "wikipress"),
+            "singular_name" => __("Folder", "wikipress"),
+            "description" => __("Folders used to organize wikis.", "wikipress"),
             "post_type" => ["wp_wiki"],
             "hierarchical" => true,
             "public" => true,
@@ -84,7 +90,7 @@ final class Taxonomies {
             "show_in_menu" => false,
             "show_admin_column" => true,
             "show_in_rest" => true,
-            "rewrite" => ["slug" => "category"],
+            "rewrite" => ["slug" => "folder"],
             "meta" => self::term_meta_fields(),
         ]);
     }
@@ -117,19 +123,19 @@ final class Taxonomies {
     }
 
     /**
-     * Register wiki-page categories.
+     * Register wiki-page folders.
      *
      * @return bool
      */
-    private static function page_category_taxonomy(): bool {
-        if (taxonomy_exists("wp_wiki_page_category")) {
+    private static function page_folder_taxonomy(): bool {
+        if (taxonomy_exists("wp_wiki_page_folder")) {
             return true;
         }
 
-        return Taxonomy::create("wp_wiki_page_category", [
-            "name" => __("Wiki Page Categories", "wikipress"),
-            "singular_name" => __("Wiki Page Category", "wikipress"),
-            "description" => __("Categories used to organize wiki pages.", "wikipress"),
+        return Taxonomy::create("wp_wiki_page_folder", [
+            "name" => __("Wiki Page Folders", "wikipress"),
+            "singular_name" => __("Wiki Page Folder", "wikipress"),
+            "description" => __("Folders used to organize wiki pages.", "wikipress"),
             "post_type" => ["wp_wiki_page"],
             "hierarchical" => true,
             "public" => true,
@@ -137,7 +143,7 @@ final class Taxonomies {
             "show_in_menu" => false,
             "show_admin_column" => true,
             "show_in_rest" => true,
-            "rewrite" => ["slug" => "wiki-page-category"],
+            "rewrite" => ["slug" => "wiki-page-folder"],
             "meta" => self::term_meta_fields(),
         ]);
     }

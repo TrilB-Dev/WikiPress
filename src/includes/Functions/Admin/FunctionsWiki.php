@@ -60,8 +60,8 @@ final class FunctionsWiki {
 				),
 				array(
 					'type'     => 'action',
-					'hook'     => 'admin_post_wikipress_save_categories',
-					'callback' => 'save_categories',
+					'hook'     => 'admin_post_wikipress_save_folders',
+					'callback' => 'save_folders',
 				),
 				array(
 					'type'     => 'action',
@@ -80,8 +80,8 @@ final class FunctionsWiki {
 				),
                 array(
 					'type'     => 'action',
-					'hook'     => 'admin_post_wikipress_delete_categories',
-					'callback' => 'delete_categories',
+					'hook'     => 'admin_post_wikipress_delete_folders',
+					'callback' => 'delete_folders',
 				)
 			)
 		)->run();
@@ -107,8 +107,8 @@ final class FunctionsWiki {
 		if ( 'wikipress_save_tags' === $action ) {
 			$this->save_tags();
 		}
-		if ( 'wikipress_save_categories' === $action ) {
-			$this->save_categories();
+		if ( 'wikipress_save_folders' === $action ) {
+			$this->save_folders();
 		}
 		if ( 'wikipress_delete_wiki' === $action ) {
 			$this->delete_wiki();
@@ -119,8 +119,8 @@ final class FunctionsWiki {
 		if ( 'wikipress_delete_tags' === $action ) {
 			$this->delete_tags();
 		}
-		if ( 'wikipress_delete_categories' === $action ) {
-			$this->delete_categories();
+		if ( 'wikipress_delete_folders' === $action ) {
+			$this->delete_folders();
 		}
 	}
 	/**
@@ -153,7 +153,7 @@ final class FunctionsWiki {
         $title     = isset( $wiki_data['title'] ) ? sanitize_text_field( wp_unslash( $wiki_data['title'] ) ) : '';
         $slug      = isset( $wiki_data['slug'] ) ? sanitize_title( wp_unslash( $wiki_data['slug'] ) ) : '';
         $excerpt   = isset( $wiki_data['excerpt'] ) ? wp_kses_post( wp_unslash( $wiki_data['excerpt'] ) ) : '';
-        $category_ids = isset( $wiki_data['category'] ) ? array_map( 'absint', (array) wp_unslash( $wiki_data['category'] ) ) : array();
+        $folder_ids = isset( $wiki_data['folder'] ) ? array_map( 'absint', (array) wp_unslash( $wiki_data['folder'] ) ) : array();
         $tag_ids      = isset( $wiki_data['tags'] ) ? array_map( 'absint', (array) wp_unslash( $wiki_data['tags'] ) ) : array();
 
         if ( '' === $title ) {
@@ -216,10 +216,10 @@ final class FunctionsWiki {
 
         delete_post_meta( $saved_id, '_wp_wiki_settings' );
 
-        if ( ! empty( $category_ids ) ) {
-            wp_set_object_terms( $saved_id, array_map( 'absint', $category_ids ), 'wp_wiki_category', false );
+        if ( ! empty( $folder_ids ) ) {
+            wp_set_object_terms( $saved_id, $folder_ids, 'wp_wiki_folder', false );
         } else {
-            wp_set_object_terms( $saved_id, array(), 'wp_wiki_category', false );
+            wp_set_object_terms( $saved_id, array(), 'wp_wiki_folder', false );
         }
 
         if ( ! empty( $tag_ids ) ) {
@@ -420,32 +420,32 @@ final class FunctionsWiki {
         exit;
     }
     /**
-     * Save a custom WikiPress category.
+     * Save a custom WikiPress folder.
      *
      * @return void
      * @since 1.0.0
      */
-    public function save_categories(): void {
-        if ( ! current_user_can( 'wikipress_manager_categories_edit' ) && ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'You are not allowed to manage WikiPress categories.', 'wikipress' ) );
+    public function save_folders(): void {
+        if ( ! current_user_can( 'wikipress_manager_folders_edit' ) && ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'You are not allowed to manage WikiPress folders.', 'wikipress' ) );
         }
 
-        check_admin_referer( 'wikipress_save_categories', 'wikipress_category_nonce' );
+        check_admin_referer( 'wikipress_save_folders', 'wikipress_folder_nonce' );
 
         // Implement the logic to save categories here.
     }
     /**
-     * Delete a custom WikiPress category.
+     * Delete a custom WikiPress folder.
      *
      * @return void
      * @since 1.0.0
      */
-    public function delete_categories(): void {
-        if ( ! current_user_can( 'wikipress_manager_categories_edit' ) && ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'You are not allowed to manage WikiPress categories.', 'wikipress' ) );
+    public function delete_folders(): void {
+        if ( ! current_user_can( 'wikipress_manager_folders_edit' ) && ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'You are not allowed to manage WikiPress folders.', 'wikipress' ) );
         }
 
-        check_admin_referer( 'wikipress_delete_category', 'wikipress_category_nonce' );
+        check_admin_referer( 'wikipress_delete_folder', 'wikipress_folder_nonce' );
 
         // Implement the logic to delete a category here.
     }

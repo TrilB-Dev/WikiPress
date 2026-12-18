@@ -482,9 +482,9 @@ final class SettingsLayout {
 						<th scope="row">
 							<?php echo FormFieldHelper::label( 
 								'wikipress-layout-sidebar-show-categories', 
-								__( 'Show Categories', 'wikipress' ), 
+								__( 'Show Folders', 'wikipress' ),
 								[ 
-									'description' => __( 'Display Wiki categories in the navigation.', 'wikipress' ), 
+									'description' => __( 'Display Wiki folders in the navigation.', 'wikipress' ),
 									'tooltip' => __( 'Disable this when navigation is provided by a custom component.', 'wikipress' ) 
 								] 
 							); ?>
@@ -505,9 +505,9 @@ final class SettingsLayout {
 						<th scope="row">
 							<?php echo FormFieldHelper::label( 
 								'wikipress-layout-sidebar-show-category-count', 
-								__( 'Show Category Counts', 'wikipress' ), 
+								__( 'Show Folder Counts', 'wikipress' ),
 								[ 
-									'description' => __( 'Display the number of pages in each category.', 'wikipress' ), 
+									'description' => __( 'Display the number of pages in each folder.', 'wikipress' ),
 									'tooltip' => __( 'Counts help visitors understand the size of each section.', 'wikipress' ) 
 								] 
 							); ?>
@@ -528,10 +528,10 @@ final class SettingsLayout {
 						<th scope="row">
 							<?php echo FormFieldHelper::label( 
 								'wikipress-layout-sidebar-expand-categories', 
-								__( 'Expand Categories', 'wikipress' ), 
+								__( 'Expand Folders', 'wikipress' ),
 								[ 
-									'description' => __( 'Show child categories when the sidebar loads.', 'wikipress' ), 
-									'tooltip' => __( 'Disable this for Wikis with many nested categories.', 'wikipress' ) 
+									'description' => __( 'Show child folders when the sidebar loads.', 'wikipress' ),
+									'tooltip' => __( 'Disable this for Wikis with many nested folders.', 'wikipress' )
 								] 
 							); ?>
 						</th>

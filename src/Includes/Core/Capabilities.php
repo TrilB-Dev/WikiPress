@@ -147,15 +147,15 @@ class Capabilities {
 					'label'       => __( 'Edit Others\' Wiki Pages', 'wikipress' ),
 					'description' => __( 'Allows editing wiki pages created by other users within Wiki Manager.', 'wikipress' ),
 				),
-				'wikipress_manager_categories_view' => array(
+				'wikipress_manager_folders_view' => array(
 					'group'       => 'Wiki Manager',
-					'label'       => __( 'View Categories', 'wikipress' ),
-					'description' => __( 'Allows viewing categories within Wiki Manager.', 'wikipress' ),
+					'label'       => __( 'View Folders', 'wikipress' ),
+					'description' => __( 'Allows viewing folders within Wiki Manager.', 'wikipress' ),
 				),
-				'wikipress_manager_categories_edit' => array(
+				'wikipress_manager_folders_edit' => array(
 					'group'       => 'Wiki Manager',
-					'label'       => __( 'Edit Categories', 'wikipress' ),
-					'description' => __( 'Allows editing categories within Wiki Manager.', 'wikipress' ),
+					'label'       => __( 'Edit Folders', 'wikipress' ),
+					'description' => __( 'Allows editing folders within Wiki Manager.', 'wikipress' ),
 				),
 				'wikipress_manager_tags_view' => array(
 					'group'       => 'Wiki Manager',

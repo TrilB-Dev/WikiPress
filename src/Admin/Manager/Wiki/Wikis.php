@@ -708,14 +708,14 @@ class Wikis extends WikiManager {
 
         $settings = array_merge($defaults, $settings);
 
-        $category_selected = $is_edit ? wp_get_post_terms($wiki_id, "wp_wiki_category", ["fields" => "ids"]) : [];
+        $folder_selected = $is_edit ? wp_get_post_terms($wiki_id, "wp_wiki_folder", ["fields" => "ids"]) : [];
         $tag_selected = $is_edit ? wp_get_post_terms($wiki_id, "wp_wiki_tag", ["fields" => "ids"]) : [];
-        $category_selected = array_map("absint", (array) $category_selected);
+        $folder_selected = array_map("absint", (array) $folder_selected);
         $tag_selected = array_map("absint", (array) $tag_selected);
-        $category_options = [];
+        $folder_options = [];
         $tag_options = [];
-        $category_terms = get_terms([
-            "taxonomy" => "wp_wiki_category",
+        $folder_terms = get_terms([
+            "taxonomy" => "wp_wiki_folder",
             "hide_empty" => false,
         ]);
         $tag_terms = get_terms([
@@ -723,9 +723,9 @@ class Wikis extends WikiManager {
             "hide_empty" => false,
         ]);
 
-        if (!is_wp_error($category_terms)) {
-            foreach ($category_terms as $category_term) {
-                $category_options[(string) $category_term->term_id] = $category_term->name;
+        if (!is_wp_error($folder_terms)) {
+            foreach ($folder_terms as $folder_term) {
+                $folder_options[(string) $folder_term->term_id] = $folder_term->name;
             }
         }
 
@@ -756,7 +756,7 @@ class Wikis extends WikiManager {
         $permalink_token_definitions = [
             "%wiki_root%" => __("The WikiPress root.", "wikipress"),
             "%wiki_parent%" => __("The slug for this Wiki.", "wikipress"),
-            "%wiki_category%" => __("The Wiki category slug.", "wikipress"),
+            "%wiki_folder%" => __("The Wiki folder slug.", "wikipress"),
             "%wiki_tag%" => __("The Wiki tag slug.", "wikipress"),
             "%wiki_page%" => __("The Wiki page slug.", "wikipress"),
         ];
@@ -819,21 +819,21 @@ class Wikis extends WikiManager {
                 ),
             ],
             [
-                "name" => "wikipress_wiki[category]",
-                "label" => __("Wiki Category", "wikipress"),
-                "field_id" => "wikipress-wiki-category",
+                "name" => "wikipress_wiki[folder]",
+                "label" => __("Wiki Folder", "wikipress"),
+                "field_id" => "wikipress-wiki-folder",
                 "renderer" => function () use ($wiki_data) {
                     return FormFieldHelper::bootstrap_multiselect(
-                        "wikipress_wiki[category]", 
+                        "wikipress_wiki[folder]",
                         [
-                            "data" => $category_options,
-                            "selected" => $category_selected,
-                            "id" => "wikipress-wiki-category",
+                            "data" => $folder_options,
+                            "selected" => $folder_selected,
+                            "id" => "wikipress-wiki-folder",
                             "live_search" => true,
                             "show_selected_tags" => true,
                             "open_options" => true,
-                            "live_search_placeholder" => "Search forcategories",
-                            "placeholder" => "Search for categories",
+                            "live_search_placeholder" => "Search for folders",
+                            "placeholder" => "Search for folders",
                         ]
                     );
                 },

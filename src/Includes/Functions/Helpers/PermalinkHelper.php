@@ -130,14 +130,14 @@ final class PermalinkHelper {
 		}
 
 		$wiki_parent   = self::term_path_for_post( $page, true );
-		$wiki_category = self::term_path_for_post( $page, true );
+		$wiki_folder = self::term_path_for_post( $page, true );
 		$wiki_tag   = self::term_path_for_post( $page, false );
 		$wiki_page   = $object_name;
 		$values     = array(
 			'%wiki_root%'   => $root_slug,
 			'%wiki_parent%'   => $wiki_parent,
 			'%wiki_tag%'   => $wiki_tag,
-			'%wiki_category%' => $wiki_category,
+			'%wiki_folder%' => $wiki_folder,
 			'%wiki_page%'   => $wiki_page,
 		);
 
@@ -259,7 +259,7 @@ final class PermalinkHelper {
 	}
 
 	/**
-	 * Resolve the category or tag path for a post using the current post type taxonomy metadata.
+	 * Resolve the folder or tag path for a post using the current post type taxonomy metadata.
 	 *
 	 * @param \WP_Post $post Post to resolve.
 	 * @param bool     $hierarchical Whether a hierarchical taxonomy path is requested.

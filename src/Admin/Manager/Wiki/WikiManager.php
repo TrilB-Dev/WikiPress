@@ -68,7 +68,7 @@ class WikiManager extends Manager {
          *
          * @since 1.0.0
          */
-        $this->tabs = ["dashboard", "wikis", "wiki-pages", "categories", "tags"];
+        $this->tabs = ["dashboard", "wikis", "wiki-pages", "folders", "tags"];
         /**
          * Register actions for Mod Manager.
          *
@@ -110,8 +110,8 @@ class WikiManager extends Manager {
         add_action("admin_post_wikipress_delete_wiki_page", [$this->functions_wiki, "delete_wiki_page"]);
         add_action("admin_post_wikipress_save_tags", [$this->functions_wiki, "save_tags"]);
         add_action("admin_post_wikipress_delete_tags", [$this->functions_wiki, "delete_tags"]);
-        add_action("admin_post_wikipress_save_categories", [$this->functions_wiki, "save_categories"]);
-        add_action("admin_post_wikipress_delete_categories", [$this->functions_wiki, "delete_categories"]);
+        add_action("admin_post_wikipress_save_folders", [$this->functions_wiki, "save_folders"]);
+        add_action("admin_post_wikipress_delete_folders", [$this->functions_wiki, "delete_folders"]);
     }
     /**
      * Register the DataTables filters for wiki and wiki page rows.
@@ -169,7 +169,7 @@ class WikiManager extends Manager {
             "wikis" => "wikipress_manager_wiki_view",
             "wiki-pages" => "wikipress_manager_wiki_page_view",
             "tags" => "wikipress_manager_tags_view",
-            "categories" => "wikipress_manager_categories_view",
+            "folders" => "wikipress_manager_folders_view",
         ];
 
         if (!PermissionHelper::can($capabilities[$tab] ?? "wikipress_manager_dashboard")) {
@@ -196,7 +196,7 @@ class WikiManager extends Manager {
             "dashboard" => ["wikipress_manager_dashboard_view"],
             "wikis" => ["wikipress_manager_wiki_view"],
             "wiki-pages" => ["wikipress_manager_wiki_page_view"],
-            "categories" => ["wikipress_manager_categories_view"],
+            "folders" => ["wikipress_manager_folders_view"],
             "tags" => ["wikipress_manager_tags_view"],
         ];
 
@@ -246,8 +246,8 @@ class WikiManager extends Manager {
             case "wikis":
             case "wiki-pages":
                 return new Wikis();
-            case "categories":
-                return new Categories();
+            case "folders":
+                return new Folders();
             case "tags":
                 return new Tags();
             default:
@@ -273,7 +273,7 @@ class WikiManager extends Manager {
      * @since 1.0.0
      */
     protected function normalize_tab(string $tab): string {
-        $allowed = ["dashboard", "wikis", "wiki-pages", "categories", "tags"];
+        $allowed = ["dashboard", "wikis", "wiki-pages", "folders", "tags"];
 
         if (in_array($tab, $allowed, true)) {
             return $tab;
@@ -311,7 +311,7 @@ class WikiManager extends Manager {
             "dashboard" => __("Wiki Manager - Dashboard", "wikipress"),
             "wikis" => __("Wiki Manager - Wikis", "wikipress"),
             "wiki-pages" => __("Wiki Manager - Wiki Pages", "wikipress"),
-            "categories" => __("Wiki Manager - Categories", "wikipress"),
+            "folders" => __("Wiki Manager - Folders", "wikipress"),
             "tags" => __("Wiki Manager - Tags", "wikipress"),
         ];
 

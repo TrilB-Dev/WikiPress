@@ -102,14 +102,14 @@
         }
     })();
     /**
-     * Wiki Categories page script setup
+     * Wiki Folders page script setup
      *
      * @since 1.0.0
      */
-    const wikiCategoriesPage = document.querySelector('.wikipress-wiki-categories-page');
-    wikiCategoriesPage && (() => {
+    const wikiFoldersPage = document.querySelector('.wikipress-wiki-folders-page');
+    wikiFoldersPage && (() => {
         /**
-         * Handles the behavior and interactions for the Wiki Categories page.
+         * Handles the behavior and interactions for the Wiki Folders page.
          *
          * @since 1.0.0
          */
