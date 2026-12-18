@@ -129,9 +129,12 @@ final class PermalinkHelper {
 			$object_name = sanitize_title( $page->post_title );
 		}
 
-		$wiki_parent   = self::term_path_for_post( $page, true );
-		$wiki_folder = self::term_path_for_post( $page, true );
-		$wiki_tag   = self::term_path_for_post( $page, false );
+		$wiki_parent = '';
+		if ( $page->post_parent > 0 ) {
+			$wiki_parent = sanitize_title( get_the_title( $page->post_parent ) );
+		}
+		$wiki_folder = self::term_path( 'wp_wiki_page_folder', $page->ID );
+		$wiki_tag = self::term_path( 'wp_wiki_page_tag', $page->ID );
 		$wiki_page   = $object_name;
 		$values     = array(
 			'%wiki_root%'   => $root_slug,

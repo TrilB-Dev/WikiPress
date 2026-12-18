@@ -36,11 +36,11 @@ final class SettingsGeneral {
 		$root_slug = isset( $values['root_slug'] ) ? SanitizationHelper::key( (string) $values['root_slug'] ) : '';
 		$permalink = isset( $values['permalink'] ) ? PermalinkHelper::sanitize_pattern( (string) $values['permalink'] ) : '';
 		$token_definitions = array(
-			'%mod_root%'   => __( 'The root of WikiPress.', 'wikipress' ),
-			'%mod_type%'   => __( 'The Mod type taxonomy.', 'wikipress' ),
-			'%mod_tags%'   => __( 'The Mod tags taxonomy.', 'wikipress' ),
-			'%mod_groups%' => __( 'The custom Mod taxonomies.', 'wikipress' ),
-			'%mod_post%'   => __( 'The Mod post type.', 'wikipress' ),
+			'%wiki_root%'   => __( 'The root of WikiPress.', 'wikipress' ),
+			'%wiki_folder%' => __( 'The Wiki folder path.', 'wikipress' ),
+			'%wiki_tag%'    => __( 'The Wiki tag path.', 'wikipress' ),
+			'%wiki_parent%' => __( 'The parent Wiki slug.', 'wikipress' ),
+			'%wiki_page%'   => __( 'The Wiki page slug.', 'wikipress' ),
 		);
 		$enable_schema = ! empty( $values['enable_schema'] ?? true );
 		?>
