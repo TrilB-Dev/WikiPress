@@ -38502,7 +38502,11 @@ namespace {
          *
          * Note that the array is expected to be pre-sorted.
          *
+         * The serialized arguments are prefixed so that the resulting hash cannot
+         * collide with other `wp_hash()` values computed over serialized data.
+         *
          * @since 4.3.0
+         * @since 7.1.5 The hash is now domain-separated from other hashes.
          *
          * @param array $args The arguments to hash.
          * @return string Hashed nav menu arguments.
@@ -39408,6 +39412,7 @@ namespace {
          * Sanitize an input.
          *
          * @since 3.4.0
+         * @since 7.1.5 The value of an option setting is additionally sanitized with `sanitize_option()`.
          *
          * @param string|array $value The value to sanitize.
          * @return string|array|null|WP_Error Sanitized value, or `null`/`WP_Error` if invalid.
@@ -39523,6 +39528,7 @@ namespace {
          * Multidimensional helper function.
          *
          * @since 3.4.0
+         * @since 7.1.5 When creating, a non-array value is overridden with an array at every level, not only the last.
          *
          * @param array $root
          * @param array $keys
@@ -45357,6 +45363,7 @@ namespace {
          *
          * @since 3.2.0
          * @var string
+         * @phpstan-var 'AND'|'OR'|null
          */
         public $relation;
         /**
@@ -45493,6 +45500,19 @@ namespace {
          * @return array Sanitized array of query clauses.
          */
         public function sanitize_query($queries)
+        {
+        }
+        /**
+         * Sanitizes a 'relation' operator.
+         *
+         * @since 7.1.5
+         *
+         * @param mixed $relation Raw relation key from the query argument. Typically the string 'AND' or 'OR'.
+         * @return string Sanitized relation. Either 'AND' or 'OR'.
+         * @phpstan-return 'AND'|'OR'
+         * @phpstan-return 'AND'|'OR'
+         */
+        public function sanitize_relation($relation)
         {
         }
         /**
@@ -59020,6 +59040,16 @@ namespace {
          */
         public $error;
         /**
+         * Flags that a pingback has already been processed in this instance of wp_xmlrpc_server.
+         *
+         * Prevents a single `system.multicall` request from processing an unbounded number of pingbacks.
+         *
+         * @since 7.1.5
+         *
+         * @var bool
+         */
+        protected $pingback_processed = \false;
+        /**
          * Flags that the user authentication has failed in this instance of wp_xmlrpc_server.
          *
          * @var bool
@@ -64316,6 +64346,17 @@ namespace {
      * @since 3.4.0
      *
      * @see WP_Customize_Setting
+     *
+     * @phpstan-type Header_Image_Data array{
+     *     attachment_id?: int,
+     *     url?: string,
+     *     thumbnail_url?: string,
+     *     timestamp?: int,
+     *     width?: int,
+     *     height?: int,
+     *     alt_text?: string,
+     *     attachment_parent?: int,
+     * }
      */
     final class WP_Customize_Header_Image_Setting extends \WP_Customize_Setting
     {
@@ -64334,6 +64375,35 @@ namespace {
          * @param mixed $value The value to update.
          */
         public function update($value)
+        {
+        }
+        /**
+         * Sanitizes a header value.
+         *
+         * The value is expected to be one of the following:
+         *
+         * - An array of header image data, with the keys `attachment_id`, `url`, `thumbnail_url`, `timestamp`, `width`,
+         *   `height`, `alt_text`, and `attachment_parent`, as supplied by {@see get_uploaded_header_images()}. Any other
+         *   key is discarded.
+         * - An array with a `choice` key, being the legacy format in which any of the other accepted values is nested.
+         * - The string `remove-header`, `random-default-image`, or `random-uploaded-image`.
+         * - A string corresponding to one of the keys for the array returned by {@see get_uploaded_header_images()}, or
+         *   one of the keys for the array passed into {@see register_default_headers()}.
+         *
+         * @since 7.1.1
+         *
+         * @see WP_Customize_Header_Image_Setting::update()
+         * @see Custom_Image_Header::set_header_image()
+         *
+         * @param mixed $value Value to sanitize.
+         * @return array|string|WP_Error|null Sanitized value, or `null`/`WP_Error` if invalid. The array holds
+         *                                    the header image data, or that data nested under a `choice` key,
+         *                                    before the `customize_sanitize_header_image_data` filter, which
+         *                                    may return anything, is applied to it.
+         *
+         * @phpstan-return array<mixed, mixed>|string|WP_Error|null
+         */
+        public function sanitize($value)
         {
         }
     }
@@ -77016,6 +77086,7 @@ namespace {
          * Checks if a given REST request has access to update a comment.
          *
          * @since 4.7.0
+         * @since 7.1.0 Target post permissions are checked when a comment's parent post is changed.
          *
          * @param WP_REST_Request $request Full details about the request.
          * @return true|WP_Error True if the request has access to update the item, error object otherwise.
@@ -77183,6 +77254,17 @@ namespace {
         {
         }
         /**
+         * Checks whether the current user can attribute a comment to another user.
+         *
+         * @since 7.1.5
+         *
+         * @param int $author_id ID of the user the comment is being attributed to.
+         * @return bool Whether the comment can be attributed to the user.
+         */
+        protected function check_assign_author_permission($author_id)
+        {
+        }
+        /**
          * Checks a comment author email for validity.
          *
          * Accepts either a valid email address or empty string as a valid comment
@@ -77209,6 +77291,23 @@ namespace {
          * @return bool True if the content is allowed, false otherwise.
          */
         protected function check_is_comment_content_allowed($prepared_comment)
+        {
+        }
+        /**
+         * Checks that a post can receive a comment or a note from the current user.
+         *
+         * Used when creating a note and when changing the parent post of an existing
+         * comment or note, so that attaching content to a post is authorized the same
+         * way whichever path it arrives by.
+         *
+         * @since 7.1.0
+         *
+         * @param int             $post_id Target post ID.
+         * @param WP_REST_Request $request Full details about the request.
+         * @param bool            $is_note Optional. Whether the comment is a note. Default false.
+         * @return true|WP_Error True if the post can receive the comment, error object otherwise.
+         */
+        protected function check_target_post_permission(int $post_id, \WP_REST_Request $request, bool $is_note = \false)
         {
         }
     }
@@ -86549,11 +86648,26 @@ namespace {
      *
      * @since 2.0.0
      * @since 5.5.0 A return value was added.
+     * @since 7.1.5 Moving a comment to another post is checked against the user's capabilities,
+     *              and the comment type can no longer be changed.
      *
      * @return int|WP_Error The value 1 if the comment was updated, 0 if not updated.
      *                      A WP_Error object on failure.
      */
     function edit_comment()
+    {
+    }
+    /**
+     * Checks that the current user may move a comment to another post.
+     *
+     * @since 7.1.5
+     * @access private
+     *
+     * @param WP_Comment $comment The comment being moved.
+     * @param int        $post_id ID of the post the comment is being moved to.
+     * @return true|WP_Error True if the comment may be moved to the post, WP_Error otherwise.
+     */
+    function _wp_check_comment_target_post(\WP_Comment $comment, int $post_id)
     {
     }
     /**
@@ -91636,8 +91750,11 @@ namespace {
      * Checks for "Site Wide Only: true" for backward compatibility.
      *
      * @since 3.0.0
+     * @since 7.1.1 The `$plugin` path is normalized with `plugin_basename()` and `trim()`,
+     *              matching how `activate_plugin()` resolves it.
      *
-     * @param string $plugin Path to the plugin file relative to the plugins directory.
+     * @param string $plugin Path to the plugin file. Accepts a path relative to the plugins
+     *                       directory, or an absolute path, with or without surrounding whitespace.
      * @return bool True if plugin is network only, false otherwise.
      */
     function is_network_only_plugin($plugin)
@@ -115366,6 +115483,7 @@ namespace {
      * of functions depending on the $option.
      *
      * @since 2.0.5
+     * @since 7.1.5 The `show_on_front` option is sanitized.
      *
      * @global wpdb $wpdb WordPress database abstraction object.
      *
@@ -123452,6 +123570,41 @@ namespace {
      * @return bool True if the URL is safe, false otherwise.
      */
     function _wp_kses_allow_pdf_objects($url)
+    {
+    }
+    /**
+     * Determines whether KSES restricts the value of any attribute of an element.
+     *
+     * An attribute rule other than `required` and `valueless` restricts the value itself,
+     * for example `values` or `value_callback`.
+     *
+     * @since 6.9.11
+     * @access private
+     * @ignore
+     *
+     * @param array|bool $allowed_attributes The attributes KSES allows on the element.
+     * @return bool Whether KSES restricts the value of any attribute of the element.
+     */
+    function _wp_kses_restricts_attribute_values($allowed_attributes): bool
+    {
+    }
+    /**
+     * Determines whether a directive binds an attribute whose value KSES restricts.
+     *
+     * This only applies to elements for which KSES restricts the value of at least one
+     * attribute. On those elements, a `data-wp-bind` directive is reported unless it binds
+     * an attribute which KSES allows there with any value. KSES calls this to keep such a
+     * directive out of content saved by an author who cannot post unfiltered HTML.
+     *
+     * @since 6.9.11
+     * @access private
+     * @ignore
+     *
+     * @param string     $directive_name     The directive attribute name, in lowercase.
+     * @param array|bool $allowed_attributes The attributes KSES allows on the element.
+     * @return bool Whether the directive binds an attribute whose value KSES restricts.
+     */
+    function _wp_kses_directive_binds_value_restricted_attribute(string $directive_name, $allowed_attributes): bool
     {
     }
     /**
@@ -143234,6 +143387,7 @@ namespace {
      * @since 2.5.0
      * @since 6.5.0 The function now always returns an array,
      *              even if the original arguments string cannot be parsed or is empty.
+     * @since 7.1.5 A hex or octal escape that decodes to <, >, " or ' produces a character reference.
      *
      * @param string $text Shortcode arguments list.
      * @return array Array of attribute values keyed by attribute name.
@@ -145861,6 +146015,21 @@ namespace {
     {
     }
     /**
+     * Determines whether a template found by locate_template() may be loaded.
+     *
+     * @since 7.1.2
+     * @access private
+     *
+     * @global string $wp_stylesheet_path Path to current theme's stylesheet directory.
+     * @global string $wp_template_path   Path to current theme's template directory.
+     *
+     * @param string $path Path to an existing template file.
+     * @return bool Whether the template may be loaded.
+     */
+    function _wp_is_template_path_allowed($path)
+    {
+    }
+    /**
      * Retrieves the name of the highest priority template file that exists.
      *
      * Searches in the stylesheet directory before the template directory and
@@ -145869,6 +146038,7 @@ namespace {
      *
      * @since 2.7.0
      * @since 5.5.0 The `$args` parameter was added.
+     * @since 7.1.2 A template name containing `..` is only located if it resolves inside the theme.
      *
      * @global string $wp_stylesheet_path Path to current theme's stylesheet directory.
      * @global string $wp_template_path   Path to current theme's template directory.
@@ -146586,6 +146756,7 @@ namespace {
      * Gets the header image data.
      *
      * @since 3.4.0
+     * @since 7.1.1 The `width` and `height` are cast to non-negative integers.
      *
      * @global array $_wp_default_headers
      *
@@ -148752,10 +148923,13 @@ namespace {
      *
      * @since 3.0.0
      * @since 4.9.0 This function was moved from wp-admin/includes/ms.php so it's no longer Multisite specific.
+     * @since 7.0.3 Added the `$user_id` parameter, which is sent with the `personal_options_update` action.
+     *
+     * @param int $user_id Optional. The ID of the user whose email is being changed. Defaults to `$_POST['user_id']` if set, otherwise 0.
      *
      * @global WP_Error $errors WP_Error object.
      */
-    function send_confirmation_on_profile_email()
+    function send_confirmation_on_profile_email($user_id = 0)
     {
     }
     /**
