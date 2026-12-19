@@ -115,7 +115,7 @@ final class SettingsLayout {
 	 */
 	private function section_general( array $values ): void {
 		?>
-		<div class="tab-pane fade show" id="wikipress-layout-general" role="tabpanel" aria-labelledby="wikipress-layout-general-tab" tabindex="0">
+		<div class="tab-pane fade show active" id="wikipress-layout-general" role="tabpanel" aria-labelledby="wikipress-layout-general-tab" tabindex="0">
 			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
