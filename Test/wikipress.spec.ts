@@ -28,3 +28,17 @@ test('loads the wiki manager page and shows the wiki list screen', async ({ page
   await expect(page.getByRole('heading', { name: 'Wikis', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Create New Wiki', exact: true }).first()).toBeVisible();
 });
+
+test('loads the wiki folders table without browser errors', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  await loginAsAdmin(page);
+  await page.goto('/wp-admin/admin.php?page=wikipress&group=wiki-manager&tab=folders');
+
+  await expect(page.getByRole('heading', { name: 'Folders', exact: true })).toBeVisible();
+  const table = page.locator('#wikipress-wiki-folders-table');
+  await expect(table).toBeVisible();
+  await expect(page.locator('#wikipress-wiki-folders-table tbody tr').first()).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
