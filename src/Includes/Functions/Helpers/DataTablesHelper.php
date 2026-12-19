@@ -427,7 +427,36 @@ final class DataTablesHelper {
 	 */
 	private static function options( array $options = array() ): array {
 		$checkbox_selection = ! empty( $options['checkboxSelection'] );
-		$helper_keys = array( 'class', 'caption', 'footer', 'attributes', 'columns', 'rows', 'server', 'nonce', 'nonce_action', 'nonce_name', 'capability', 'checkboxSelection' );
+		$helper_keys = array(
+			'class',
+			'caption',
+			'footer',
+			'attributes',
+			'columns',
+			'rows',
+			'server',
+			'server_config',
+			'handler',
+			'action',
+			'ajax_action',
+			'nonce',
+			'nonce_action',
+			'nonce_name',
+			'capability',
+			'checkboxSelection',
+			'source',
+			'taxonomy',
+			'post_type',
+			'post_status',
+			'hide_empty',
+			'meta_search_keys',
+			'query_args',
+			'table',
+			'primary_key',
+			'joins',
+			'where',
+			'row_callback',
+		);
 		$js_options = array();
 		foreach ( $options as $key => $value ) {
 			if ( in_array( $key, $helper_keys, true ) ) {

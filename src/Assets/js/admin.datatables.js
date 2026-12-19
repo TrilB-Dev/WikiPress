@@ -57,7 +57,30 @@ function initializeTable(element) {
   }
 
   try {
-    const instance = new DataTable(element, options);
+    const browserOptions = { ...options };
+    [
+      'source',
+      'taxonomy',
+      'post_type',
+      'post_status',
+      'hide_empty',
+      'meta_search_keys',
+      'query_args',
+      'table',
+      'primary_key',
+      'joins',
+      'where',
+      'row_callback',
+      'server_config',
+      'handler',
+      'nonce_action',
+      'nonce_name',
+      'capability',
+    ].forEach((key) => {
+      delete browserOptions[key];
+    });
+
+    const instance = new DataTable(element, browserOptions);
     instances.set(element, instance);
     selections.set(element, new Set());
     bindCheckboxSelection(element, instance);
