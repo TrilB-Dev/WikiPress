@@ -49,7 +49,19 @@ final class WikiContent {
         }
 
         $sidebar = "right" === strtolower((string) $sidebar) ? "right" : "left";
-        $output = '<div class="wikipress-wiki wikipress-wiki-sidebar-' . esc_attr($sidebar) . '">';
+        $layout = Wiki::layout();
+        if (empty($layout["show_sidebar"])) {
+            $sidebar = "";
+        } elseif (!empty($layout["sidebar_position"])) {
+            $sidebar = $layout["sidebar_position"];
+        }
+        $classes = ["wikipress-wiki"];
+        $classes[] = "" !== $sidebar
+            ? "wikipress-wiki-sidebar-" . sanitize_html_class($sidebar)
+            : "wikipress-wiki-sidebar-hidden";
+        $classes[] = !empty($layout["sidebar_sticky"]) ? "wikipress-wiki-sidebar-sticky" : "";
+        $classes = array_filter($classes);
+        $output = '<div class="' . esc_attr(implode(" ", $classes)) . '">';
         $output .= WikiHeader::render($wiki_id);
         $output .= '<div class="wikipress-wiki-layout has-' . esc_attr($sidebar) . '-sidebar">';
         if ("left" === $sidebar) {

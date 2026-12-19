@@ -8,11 +8,45 @@
  */
 namespace WikiPress\Public\Wiki;
 
+use WikiPress\Includes\Settings\Settings;
+
 if (!defined("ABSPATH")) {
     exit();
 }
 
 final class Wiki {
+	public static function layout(): array {
+		$values = Settings::get_group( Settings::LAYOUT, array() );
+		$values = is_array( $values ) ? $values : array();
+
+		return array(
+			'show_search' => ! empty( $values['show_search'] ),
+			'show_breadcrumbs' => ! empty( $values['show_breadcrumbs'] ),
+			'show_sidebar' => ! empty( $values['show_sidebar'] ),
+			'sidebar_position' => in_array( (string) ( $values['sidebar_position'] ?? 'left' ), array( 'left', 'right' ), true )
+				? (string) $values['sidebar_position']
+				: 'left',
+			'sidebar_width' => absint( $values['sidebar_width'] ?? 280 ),
+			'sidebar_sticky' => ! empty( $values['sidebar_sticky'] ),
+			'sidebar_show_folders' => ! empty( $values['sidebar_show_categories'] ),
+			'sidebar_show_folder_count' => ! empty( $values['sidebar_show_category_count'] ),
+			'sidebar_expand_folders' => ! empty( $values['sidebar_expand_categories'] ),
+			'sidebar_show_page_count' => ! empty( $values['sidebar_show_page_count'] ),
+			'page_show_title' => ! empty( $values['page_show_title'] ),
+			'page_show_toc' => ! empty( $values['page_show_toc'] ),
+			'page_toc_position' => (string) ( $values['page_toc_position'] ?? 'sidebar' ),
+			'toc_min_level' => absint( $values['toc_min_level'] ?? 2 ),
+			'toc_max_level' => absint( $values['toc_max_level'] ?? 4 ),
+			'show_last_updated' => ! empty( $values['show_last_updated'] ),
+			'show_author' => ! empty( $values['show_author'] ),
+			'show_reading_time' => ! empty( $values['show_reading_time'] ),
+			'reading_time_wpm' => absint( $values['reading_time_wpm'] ?? 220 ),
+			'show_feedback' => ! empty( $values['show_feedback'] ),
+			'page_show_navigation' => ! empty( $values['page_show_navigation'] ),
+			'show_related_pages' => ! empty( $values['show_related_pages'] ),
+			'related_pages_count' => absint( $values['related_pages_count'] ?? 5 ),
+		);
+	}
     /**
      * Initialize the wiki functionality.
      *

@@ -21,6 +21,7 @@ final class WikiNav {
      * @since 1.0.0
      */
     public static function render($wiki_id = 0): string {
+        $layout = Wiki::layout();
         $wiki_id = absint(is_array($wiki_id) && isset($wiki_id["wiki_id"]) ? $wiki_id["wiki_id"] : $wiki_id);
         if ($wiki_id <= 0) {
             $current = get_queried_object();
@@ -95,7 +96,7 @@ final class WikiNav {
         $current = get_queried_object();
         $current_id = $current && "wp_wiki_page" === $current->post_type ? (int) $current->ID : 0;
         $visited = [];
-        $render_children = function ($parent) use (&$render_children, &$visited, $by_parent, $current_id) {
+        $render_children = function ($parent) use (&$render_children, &$visited, $by_parent, $current_id, $layout) {
             if (empty($by_parent[$parent])) {
                 return "";
             }
@@ -108,13 +109,24 @@ final class WikiNav {
                 $visited[$id] = true;
                 $active = $id === $current_id;
                 $html .= "<li" . ($active ? ' class="current-menu-item"' : "") . ">";
+                $page_count = count(get_posts([
+                    'post_type' => 'wp_wiki_page',
+                    'post_status' => 'publish',
+                    'post_parent' => $id,
+                    'posts_per_page' => -1,
+                    'fields' => 'ids',
+                ]));
+                $label = esc_html(get_the_title($page));
+                if (!empty($layout['sidebar_show_page_count']) && $page_count > 0) {
+                    $label .= ' <span class="wikipress-wiki-page-count">(' . absint($page_count) . ')</span>';
+                }
                 $html .=
                     '<a href="' .
                     esc_url(get_permalink($page)) .
                     '"' .
                     ($active ? ' aria-current="page"' : "") .
                     ">" .
-                    esc_html(get_the_title($page)) .
+                    $label .
                     "</a>";
                 $html .= $render_children($id) . "</li>";
             }

@@ -36,54 +36,61 @@ final class SettingsLayout {
 		<?php endif; ?>
 			<nav aria-label="<?php echo esc_attr__( 'Layout settings sections', 'wikipress' ); ?>" class="mb-3">
 				<div class="nav nav-tabs" id="wikipress-layout-tab" role="tablist">
-					<a 
-						href="<?php echo esc_url( admin_url( 'admin.php?page=wikipress&group=settings&tab=layout&s=general' ) ); ?>" 
-						class="nav-link <?php echo 'general' === $section ? 'active' : ''; ?>" 
+					<button 
+						class="nav-link active" 
 						id="wikipress-layout-general-tab" 
+						data-bs-toggle="tab" 
+						data-bs-target="#wikipress-layout-general" 
+						type="button" 
 						role="tab" 
 						aria-controls="wikipress-layout-general" 
-						aria-selected="<?php echo 'general' === $section ? 'true' : 'false'; ?>">
+						aria-selected="true"
+					>
 						<?php esc_html_e( 'General', 'wikipress' ); ?>
-					</a>
-					<a 
-						href="<?php echo esc_url( admin_url( 'admin.php?page=wikipress&group=settings&tab=layout&s=search' ) ); ?>" 
-						class="nav-link <?php echo 'search' === $section ? 'active' : ''; ?>" 
+					</button>
+					<button 
+						class="nav-link" 
 						id="wikipress-layout-search-tab" 
+						data-bs-toggle="tab" 
+						data-bs-target="#wikipress-layout-search" 
+						type="button" 
 						role="tab" 
 						aria-controls="wikipress-layout-search" 
-						aria-selected="<?php echo 'search' === $section ? 'true' : 'false'; ?>">
-						<?php esc_html_e( 'Wiki Search', 'wikipress' ); ?>
-					</a>
-					<a 
-						href="<?php echo esc_url( admin_url( 'admin.php?page=wikipress&group=settings&tab=layout&s=sidebar' ) ); ?>" 
-						class="nav-link <?php echo 'sidebar' === $section ? 'active' : ''; ?>" 
+						aria-selected="false"
+					>
+						<?php esc_html_e( 'Search', 'wikipress' ); ?>
+					</button>
+					<button 
+						class="nav-link" 
 						id="wikipress-layout-sidebar-tab" 
+						data-bs-toggle="tab" 
+						data-bs-target="#wikipress-layout-sidebar" 
+						type="button" 
 						role="tab" 
 						aria-controls="wikipress-layout-sidebar" 
-						aria-selected="<?php echo 'sidebar' === $section ? 'true' : 'false'; ?>">
+						aria-selected="false"
+					>
 						<?php esc_html_e( 'Wiki Sidebar', 'wikipress' ); ?>
-					</a>
-					<a 
-						href="<?php echo esc_url( admin_url( 'admin.php?page=wikipress&group=settings&tab=layout&s=page' ) ); ?>" 
-						class="nav-link <?php echo 'page' === $section ? 'active' : ''; ?>" 
+					</button>
+					<button 
+						class="nav-link" 
 						id="wikipress-layout-page-tab" 
+						data-bs-toggle="tab" 
+						data-bs-target="#wikipress-layout-page" 
+						type="button" 
 						role="tab" 
 						aria-controls="wikipress-layout-page" 
-						aria-selected="<?php echo 'page' === $section ? 'true' : 'false'; ?>">
+						aria-selected="false"
+					>
 						<?php esc_html_e( 'Wiki Page', 'wikipress' ); ?>
-					</a>
+					</button>
 				</div>
 			</nav>
 			<div class="tab-content" id="wikipress-layout-tab-content ">
-				<?php if ( 'general' === $section ) : ?>
-					<?php $this->section_general( $values ); ?>
-				<?php elseif ( 'search' === $section ) : ?>
-					<?php $this->section_search( $values ); ?>
-				<?php elseif ( 'sidebar' === $section ) : ?>
-					<?php $this->section_sidebar( $values ); ?>
-				<?php else : ?>
-					<?php $this->section_page( $values ); ?>
-				<?php endif; ?>
+				<?php $this->section_general( $values ); ?>
+				<?php $this->section_search( $values ); ?>
+				<?php $this->section_sidebar( $values ); ?>
+				<?php $this->section_page( $values ); ?>
 			</div>
 		<?php if ( $can_edit ) : ?>
 			<div class="mt-3 d-flex justify-content-end">
@@ -108,7 +115,7 @@ final class SettingsLayout {
 	 */
 	private function section_general( array $values ): void {
 		?>
-		<div class="tab-pane fade show active" id="wikipress-layout-general" role="tabpanel" aria-labelledby="wikipress-layout-general-tab" tabindex="0">
+		<div class="tab-pane fade show" id="wikipress-layout-general" role="tabpanel" aria-labelledby="wikipress-layout-general-tab" tabindex="0">
 			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
@@ -194,7 +201,7 @@ final class SettingsLayout {
 	 */
 	private function section_search( array $values ): void {
 		?>
-		<div class="tab-pane fade show active" id="wikipress-layout-search" role="tabpanel" aria-labelledby="wikipress-layout-search-tab" tabindex="0">
+		<div class="tab-pane fade" id="wikipress-layout-search" role="tabpanel" aria-labelledby="wikipress-layout-search-tab" tabindex="0">
 			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
@@ -379,7 +386,7 @@ final class SettingsLayout {
 	 */
 	private function section_sidebar( array $values ): void {
 		?>
-		<div class="tab-pane fade show active" id="wikipress-layout-sidebar" role="tabpanel" aria-labelledby="wikipress-layout-sidebar-tab" tabindex="0">
+		<div class="tab-pane fade" id="wikipress-layout-sidebar" role="tabpanel" aria-labelledby="wikipress-layout-sidebar-tab" tabindex="0">
 			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>
@@ -584,7 +591,7 @@ final class SettingsLayout {
 	 */
 	private function section_page( array $values ): void {
 		?>
-		<div class="tab-pane fade show active" id="wikipress-layout-page" role="tabpanel" aria-labelledby="wikipress-layout-page-tab" tabindex="0">
+		<div class="tab-pane fade" id="wikipress-layout-page" role="tabpanel" aria-labelledby="wikipress-layout-page-tab" tabindex="0">
 			<table class="form-table table align-middle wikipress-settings-table" role="presentation">
 				<tbody>
 					<tr>

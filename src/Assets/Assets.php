@@ -55,6 +55,13 @@ class Assets {
                     "accepted_args" => 2,
                 ],
                 [
+                    "type" => "filter",
+                    "hook" => "wikipress_core_assets",
+                    "callback" => "core_assets",
+                    "priority" => 90,
+                    "accepted_args" => 2,
+                ],
+                [
                     "type" => "action",
                     "hook" => "wp_enqueue_scripts",
                     "callback" => "enqueue_frontend",
@@ -182,6 +189,37 @@ class Assets {
 
         return ["base" => $defaults] + $defaults;
     }
+    /**
+     * Returns the core assets for the plugin.
+     *
+     * @param array $assets The existing assets.
+     * @param string $context The context (frontend or admin).
+     * @return array The merged assets.
+     * @since 1.0.0
+     */
+    public function core_assets(array $assets, string $context): array {
+        $core = [
+            "styles" => [
+                [
+                    "handle" => "wikipress-admin-ui",
+                    "src" => WIKIPRESS_ASSETS_URL . "/dist/css/admin.ui.css",
+                    "version" => WIKIPRESS_VERSION,
+                    "deps" => ["wikipress-bootstrap"],
+                ],
+            ],
+            "scripts" => [
+                [
+                    "handle" => "wikipress-admin-ui",
+                    "src" => WIKIPRESS_ASSETS_URL . "/dist/js/admin.ui.js",
+                    "version" => WIKIPRESS_VERSION,
+                    "deps" => ["wikipress-bootstrap"],
+                    "in_footer" => true,
+                ],
+            ],
+        ];
+
+        return ["base" => $core] + $core;
+    }
 
     /**
      * Enqueues the frontend assets for the plugin.
@@ -190,7 +228,16 @@ class Assets {
      * @since 1.0.0
      */
     public function enqueue_frontend(): void {
-        if (!is_singular("wikipress_page")) {
+        $post_type = get_post_type();
+        $is_wiki_frontend = in_array(
+            $post_type,
+            array("wp_wiki", "wp_wiki_page"),
+            true
+        );
+        $wiki_shortcode_present = is_singular() &&
+            has_shortcode((string) get_post_field("post_content"), "wikipress");
+
+        if (!$is_wiki_frontend && !$wiki_shortcode_present) {
             return;
         }
 
@@ -199,14 +246,14 @@ class Assets {
             "styles" => array_merge($assets["base"]["styles"] ?? [], [
                 [
                     "handle" => "wikipress-public",
-                    "src" => WIKIPRESS_ASSETS_URL . "/dist/css/public.css",
+                    "src" => WIKIPRESS_ASSETS_URL . "/dist/css/wikipress.public.css",
                     "version" => WIKIPRESS_VERSION,
                 ],
             ]),
             "scripts" => array_merge($assets["base"]["scripts"] ?? [], [
                 [
                     "handle" => "wikipress-public",
-                    "src" => WIKIPRESS_ASSETS_URL . "/dist/js/public.js",
+                    "src" => WIKIPRESS_ASSETS_URL . "/dist/js/wikipress.public.js",
                     "version" => WIKIPRESS_VERSION,
                     "in_footer" => true,
                 ],
@@ -237,10 +284,12 @@ class Assets {
             $registered = $this->merge_registered_assets($registered, $this->tabs[$tab] ?? []);
         }
         $base = apply_filters("wikipress_base_assets", [], "admin");
+        $core = apply_filters("wikipress_core_assets", [], "admin");
         $this->enqueue_registered("admin", [
-            "styles" => array_merge($base["styles"] ?? [], $registered["styles"] ?? []),
+            "styles" => array_merge($base["styles"] ?? [], $core["styles"] ?? [], $registered["styles"] ?? []),
             "scripts" => array_merge(
                 $base["scripts"] ?? [],
+                $core["scripts"] ?? [],
                 [
                     [
                         "handle" => "wikipress-admin-ajax",

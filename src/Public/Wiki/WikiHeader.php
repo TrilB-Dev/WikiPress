@@ -21,6 +21,7 @@ final class WikiHeader {
      * @since 1.0.0
      */
     public static function render($wiki_id = 0): string {
+        $layout = Wiki::layout();
         $wiki_id = absint(is_array($wiki_id) && isset($wiki_id["wiki_id"]) ? $wiki_id["wiki_id"] : $wiki_id);
         if ($wiki_id <= 0) {
             $current = get_queried_object();
@@ -43,8 +44,11 @@ final class WikiHeader {
             return "";
         }
 
+        $layout = Wiki::layout();
         $output = '<header class="wikipress-wiki-header">';
-        $output .= "<h1>" . esc_html(get_the_title($wiki)) . "</h1>";
+        if (!empty($layout["page_show_title"])) {
+            $output .= "<h1>" . esc_html(get_the_title($wiki)) . "</h1>";
+        }
         $excerpt = get_the_excerpt($wiki);
         if ("" !== $excerpt) {
             $output .=

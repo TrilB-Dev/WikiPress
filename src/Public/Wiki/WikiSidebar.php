@@ -22,6 +22,10 @@ final class WikiSidebar {
      * @since 1.0.0
      */
     public static function render($wiki_id = 0, $position = "left"): string {
+        $layout = Wiki::layout();
+        if (empty($layout["show_sidebar"])) {
+            return "";
+        }
         if (is_array($wiki_id)) {
             $position = isset($wiki_id["sidebar"])
                 ? (string) $wiki_id["sidebar"]
@@ -31,9 +35,13 @@ final class WikiSidebar {
             $wiki_id = isset($wiki_id["wiki_id"]) ? (int) $wiki_id["wiki_id"] : 0;
         }
         $position = "right" === strtolower((string) $position) ? "right" : "left";
+        $sticky_class = !empty($layout["sidebar_sticky"]) ? " wikipress-wiki-sidebar-sticky" : "";
+        $width = absint($layout["sidebar_width"]);
+        $style = $width > 0 ? ' style="--wikipress-sidebar-width:' . esc_attr((string) $width) . 'px"' : "";
         return '<aside class="wikipress-wiki-sidebar wikipress-wiki-sidebar-' .
             esc_attr($position) .
-            '">' .
+            $sticky_class .
+            '"' . $style . '>' .
             WikiNav::render($wiki_id) .
             "</aside>";
     }
