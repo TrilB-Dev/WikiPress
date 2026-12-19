@@ -123,7 +123,6 @@ class Folders extends WikiManager {
                             'order' => [ [ 1, 'asc' ] ],
                             'responsive' => true,
                             'checkboxSelection' => true,
-                            'rowGroup' => [ 'dataSrc' => 'parent_name' ],
                             'row_callback' => [ self::class, 'format_folder_datatable_row' ],
                         ]
                     );
