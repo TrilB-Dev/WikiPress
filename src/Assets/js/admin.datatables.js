@@ -7,7 +7,6 @@ import DataTable from 'datatables.net-bs5';
 import 'datatables.net-autofill-bs5';
 import 'datatables.net-buttons-bs5';
 import 'datatables.net-colreorder-bs5';
-import 'datatables.net-columncontrol-bs5';
 import DateTime from 'datatables.net-datetime';
 import 'datatables.net-fixedcolumns-bs5';
 import 'datatables.net-fixedheader-bs5';
@@ -79,14 +78,6 @@ function initializeTable(element) {
     ].forEach((key) => {
       delete browserOptions[key];
     });
-
-    browserOptions.columnControl = [];
-    if (Array.isArray(browserOptions.columns)) {
-      browserOptions.columns = browserOptions.columns.map((column) => ({
-        ...column,
-        columnControl: [],
-      }));
-    }
 
     const instance = new DataTable(element, browserOptions);
     instances.set(element, instance);
