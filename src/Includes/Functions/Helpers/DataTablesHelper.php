@@ -270,7 +270,6 @@ final class DataTablesHelper {
 					'capability' => (string) ( $request['wikipress_datatables_capability'] ?? $effective_config['capability'] ?? '' ),
 					'row_callback' => $effective_config['row_callback'] ?? null,
 					'table_id' => $table_id,
-					'row_callback' => $server_config['row_callback'] ?? null,
 				);
 				return self::server_response( $resolved_config, $request );
 			}, array(
@@ -800,8 +799,15 @@ final class DataTablesHelper {
 		$args = isset( $config['query_args'] ) && is_array( $config['query_args'] ) ? $config['query_args'] : array();
 		$args['taxonomy'] = $taxonomy;
 		$args['hide_empty'] = $config['hide_empty'] ?? ( $args['hide_empty'] ?? false );
-		$args['number'] = $context['length'];
-		$args['offset'] = $context['start'];
+		$hierarchical = ! empty( $args['hierarchical'] );
+		unset( $args['hierarchical'] );
+		if ( $hierarchical ) {
+			unset( $args['number'], $args['offset'] );
+			$args['number'] = 0;
+		} else {
+			$args['number'] = $context['length'];
+			$args['offset'] = $context['start'];
+		}
 		$args['fields'] = 'all';
 
 		if ( '' !== $context['search'] ) {
@@ -846,8 +852,13 @@ final class DataTablesHelper {
 		if ( is_wp_error( $terms ) ) {
 			return self::wp_empty_response( $request, $terms->get_error_message() );
 		}
+		if ( $hierarchical ) {
+			$terms = self::wp_flatten_terms_hierarchical( (array) $terms );
+			$terms = array_slice( (array) $terms, $context['start'], $context['length'] > 0 ? $context['length'] : null );
+		}
 
 		$data = array();
+		$parent_names = array();
 		foreach ( (array) $terms as $term ) {
 			if ( ! $term instanceof \WP_Term ) {
 				continue;
@@ -858,7 +869,15 @@ final class DataTablesHelper {
 				$key = (string) $column['data'];
 				$row[ $key ] = self::wp_term_field_value( $term, $field, $column['meta_key'] );
 			}
-		$row = apply_filters( 'wikipress_datatables_taxonomy_row', $row, $term, $request, $config );
+			$parent_term = $term->parent > 0 ? get_term( absint( $term->parent ), $taxonomy ) : null;
+			$row['parent_term_id'] = absint( $term->parent );
+			$row['parent_name'] = $parent_term instanceof \WP_Term ? $parent_term->name : __( 'Top level', 'wikipress' );
+			$row['depth'] = absint( self::wp_term_depth( $term, $taxonomy ) );
+			$parent_names[ $term->term_id ] = $row['parent_name'];
+			$row = apply_filters( 'wikipress_datatables_taxonomy_row', $row, $term, $request, $config );
+			if ( isset( $config['row_callback'] ) && is_callable( $config['row_callback'] ) ) {
+				$row = call_user_func( $config['row_callback'], $row, $term, $request, $config );
+			}
 			$data[] = $row;
 		}
 
@@ -1015,6 +1034,74 @@ final class DataTablesHelper {
 			'permalink' => get_term_link( $term ),
 		);
 		return $core_fields[ $field ] ?? '';
+	}
+
+	/**
+	 * Flatten terms into parent-first hierarchical order.
+	 *
+	 * @param array<int,\WP_Term> $terms Terms to flatten.
+	 * @return array<int,\WP_Term>
+	 */
+	private static function wp_flatten_terms_hierarchical( array $terms ): array {
+		$by_id = array();
+		$children = array();
+		foreach ( $terms as $term ) {
+			if ( ! $term instanceof \WP_Term ) {
+				continue;
+			}
+			$term_id = absint( $term->term_id );
+			$by_id[ $term_id ] = $term;
+			$parent_id = absint( $term->parent );
+			$children[ $parent_id ][] = $term;
+		}
+
+		$visited = array();
+		$flatten = static function ( int $parent_id ) use ( &$flatten, &$children, &$visited, &$by_id ): array {
+			$ordered = array();
+			foreach ( $children[ $parent_id ] ?? array() as $term ) {
+				$term_id = absint( $term->term_id );
+				if ( isset( $visited[ $term_id ] ) ) {
+					continue;
+				}
+				$visited[ $term_id ] = true;
+				$ordered[] = $term;
+				$ordered = array_merge( $ordered, $flatten( $term_id ) );
+			}
+			return $ordered;
+		};
+
+		$flattened = $flatten( 0 );
+		foreach ( $by_id as $term_id => $term ) {
+			if ( ! isset( $visited[ $term_id ] ) ) {
+				$flattened[] = $term;
+			}
+		}
+		return $flattened;
+	}
+
+	/**
+	 * Resolve a taxonomy term depth.
+	 *
+	 * @param \WP_Term $term     Term object.
+	 * @param string   $taxonomy Taxonomy name.
+	 * @return int
+	 */
+	private static function wp_term_depth( \WP_Term $term, string $taxonomy ): int {
+		$depth = 0;
+		$parent_id = absint( $term->parent );
+		$visited = array();
+
+		while ( $parent_id > 0 && $depth < 100 && ! isset( $visited[ $parent_id ] ) ) {
+			$visited[ $parent_id ] = true;
+			$depth++;
+			$parent = get_term( $parent_id, $taxonomy );
+			if ( ! $parent instanceof \WP_Term ) {
+				break;
+			}
+			$parent_id = absint( $parent->parent );
+		}
+
+		return $depth;
 	}
 
 	/**

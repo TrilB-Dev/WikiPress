@@ -432,7 +432,59 @@ final class FunctionsWiki {
 
         check_admin_referer( 'wikipress_save_folders', 'wikipress_folder_nonce' );
 
-        // Implement the logic to save categories here.
+        $folder_data = isset( $_POST['wikipress_folder'] ) && is_array( $_POST['wikipress_folder'] )
+            ? wp_unslash( $_POST['wikipress_folder'] )
+            : [];
+        $term_id = absint( $folder_data['term_id'] ?? 0 );
+        $name = isset( $folder_data['name'] ) ? sanitize_text_field( $folder_data['name'] ) : '';
+        $slug = isset( $folder_data['slug'] ) ? sanitize_title( $folder_data['slug'] ) : '';
+        $description = isset( $folder_data['description'] ) ? sanitize_textarea_field( $folder_data['description'] ) : '';
+        $parent_id = absint( $folder_data['parent'] ?? 0 );
+        $image_id = absint( $folder_data['image'] ?? 0 );
+
+        $redirect = admin_url( 'admin.php?page=wikipress&group=wiki-manager&tab=folders' );
+
+        if ( '' === $name ) {
+            wp_safe_redirect( add_query_arg( 'wikipress_notice', 'folder_missing_name', $redirect ) );
+            exit;
+        }
+
+        if ( $term_id > 0 && ( $parent_id === $term_id || $this->folder_parent_is_descendant( $term_id, $parent_id ) ) ) {
+            wp_safe_redirect( add_query_arg( 'wikipress_notice', 'folder_invalid_parent', $redirect ) );
+            exit;
+        }
+
+        $args = [
+            'name' => $name,
+            'slug' => $slug,
+            'description' => $description,
+            'parent' => $parent_id,
+        ];
+
+        if ( $term_id > 0 ) {
+            $saved = wp_update_term( $term_id, 'wp_wiki_folder', $args );
+            $notice = 'folder_updated';
+        } else {
+            $saved = wp_insert_term( $name, 'wp_wiki_folder', $args );
+            $notice = 'folder_saved';
+        }
+
+        if ( is_wp_error( $saved ) ) {
+            wp_safe_redirect( add_query_arg( 'wikipress_notice', 'folder_error', $redirect ) );
+            exit;
+        }
+
+        $saved_term_id = absint( is_array( $saved ) ? ( $saved['term_id'] ?? 0 ) : $saved );
+        if ( $saved_term_id > 0 ) {
+            if ( $image_id > 0 ) {
+                update_term_meta( $saved_term_id, '_wp_wiki_folder_image', $image_id );
+            } else {
+                delete_term_meta( $saved_term_id, '_wp_wiki_folder_image' );
+            }
+        }
+
+        wp_safe_redirect( add_query_arg( 'wikipress_notice', $notice, $redirect ) );
+        exit;
     }
     /**
      * Delete a custom WikiPress folder.
@@ -445,9 +497,45 @@ final class FunctionsWiki {
             wp_die( esc_html__( 'You are not allowed to manage WikiPress folders.', 'wikipress' ) );
         }
 
-        check_admin_referer( 'wikipress_delete_folder', 'wikipress_folder_nonce' );
+        check_admin_referer( 'wikipress_delete_folders', 'wikipress_folder_nonce' );
 
-        // Implement the logic to delete a category here.
+        $term_id = absint( $_POST['wikipress_folder_id'] ?? 0 );
+        $redirect = admin_url( 'admin.php?page=wikipress&group=wiki-manager&tab=folders' );
+        if ( $term_id <= 0 ) {
+            wp_safe_redirect( add_query_arg( 'wikipress_notice', 'folder_missing_id', $redirect ) );
+            exit;
+        }
+
+        $deleted = wp_delete_term( $term_id, 'wp_wiki_folder' );
+        if ( is_wp_error( $deleted ) || false === $deleted ) {
+            wp_safe_redirect( add_query_arg( 'wikipress_notice', 'folder_error', $redirect ) );
+            exit;
+        }
+
+        wp_safe_redirect( add_query_arg( 'wikipress_notice', 'folder_deleted', $redirect ) );
+        exit;
+    }
+    /**
+     * Determine whether a proposed parent is below the folder being edited.
+     *
+     * @param int $term_id  Folder term ID.
+     * @param int $parent_id Proposed parent term ID.
+     * @return bool
+     */
+    private function folder_parent_is_descendant( int $term_id, int $parent_id ): bool {
+        $visited = [];
+        while ( $parent_id > 0 && ! isset( $visited[ $parent_id ] ) ) {
+            $visited[ $parent_id ] = true;
+            if ( $parent_id === $term_id ) {
+                return true;
+            }
+            $parent = get_term( $parent_id, 'wp_wiki_folder' );
+            if ( ! $parent instanceof \WP_Term ) {
+                return false;
+            }
+            $parent_id = absint( $parent->parent );
+        }
+        return false;
     }
     /**
      * Handle a tag save request.

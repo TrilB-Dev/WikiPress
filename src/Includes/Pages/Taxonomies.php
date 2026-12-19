@@ -91,7 +91,17 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "folder"],
-            "meta" => self::term_meta_fields(),
+            "meta" => array_merge(
+                self::term_meta_fields(),
+                [
+                    "_wp_wiki_folder_image" => [
+                        "type" => "integer",
+                        "single" => true,
+                        "show_in_rest" => true,
+                        "sanitize_callback" => "absint",
+                    ],
+                ]
+            ),
         ]);
     }
 

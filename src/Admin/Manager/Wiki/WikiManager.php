@@ -147,6 +147,7 @@ class WikiManager extends Manager {
         DataTablesHelper::register_assets($assets, "group", "wiki-manager");
         DataTablesHelper::register_assets($assets, "tab", "wikis");
         DataTablesHelper::register_assets($assets, "tab", "wiki-pages");
+        DataTablesHelper::register_assets($assets, "tab", "folders");
     }
     /**
      * Render the mod manager shell.
