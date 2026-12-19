@@ -1277,12 +1277,22 @@ final class DataTablesHelper {
 	 * @return array<string,array<int,array<string,mixed>>>
 	 */
 	private static function asset_bundle(): array {
+		$style_path = defined( 'WIKIPRESS_ASSETS' ) ? WIKIPRESS_ASSETS . '/dist/css/admin.datatables.css' : '';
+		$script_path = defined( 'WIKIPRESS_ASSETS' ) ? WIKIPRESS_ASSETS . '/dist/js/admin.datatables.js' : '';
+		$style_version = is_string( $style_path ) && is_file( $style_path ) && false !== filemtime( $style_path )
+			? WIKIPRESS_VERSION . '.' . filemtime( $style_path )
+			: WIKIPRESS_VERSION;
+		$script_version = is_string( $script_path ) && is_file( $script_path ) && false !== filemtime( $script_path )
+			? WIKIPRESS_VERSION . '.' . filemtime( $script_path )
+			: WIKIPRESS_VERSION;
+
 		return array(
 			'styles' => array(
 				array(
 					'handle' => 'wikipress-admin-datatables',
 					'src' => WIKIPRESS_ASSETS_URL . '/dist/css/admin.datatables.css',
 					'deps' => array( 'wikipress-admin-ui' ),
+					'version' => $style_version,
 				),
 			),
 			'scripts' => array(
@@ -1291,6 +1301,7 @@ final class DataTablesHelper {
 					'src' => WIKIPRESS_ASSETS_URL . '/dist/js/admin.datatables.js',
 					'deps' => array( 'wikipress-admin-ui', 'wikipress-bootstrap' ),
 					'in_footer' => true,
+					'version' => $script_version,
 				),
 			),
 		);
