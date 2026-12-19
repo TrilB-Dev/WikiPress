@@ -80,6 +80,14 @@ function initializeTable(element) {
       delete browserOptions[key];
     });
 
+    browserOptions.columnControl = [];
+    if (Array.isArray(browserOptions.columns)) {
+      browserOptions.columns = browserOptions.columns.map((column) => ({
+        ...column,
+        columnControl: [],
+      }));
+    }
+
     const instance = new DataTable(element, browserOptions);
     instances.set(element, instance);
     selections.set(element, new Set());
