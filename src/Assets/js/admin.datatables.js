@@ -4,6 +4,7 @@
  * @since 1.0.0
  */
 import DataTable from 'datatables.net-bs5';
+import 'datatables.net-autofill-bs5';
 import 'datatables.net-rowgroup-bs5';
 import 'datatables.net-responsive-bs5';
 
