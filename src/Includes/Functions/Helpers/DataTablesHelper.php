@@ -107,6 +107,9 @@ final class DataTablesHelper {
 					'columns' => isset( $request['wikipress_datatables_columns'] ) && is_array( $request['wikipress_datatables_columns'] )
 						? array_values( $request['wikipress_datatables_columns'] )
 						: array(),
+					'row_group' => isset( $request['wikipress_datatables_row_group'] ) && is_array( $request['wikipress_datatables_row_group'] )
+						? $request['wikipress_datatables_row_group']
+						: array(),
 					'nonce_action' => (string) ( $request['wikipress_datatables_nonce_action'] ?? '' ),
 					'nonce_name' => (string) ( $request['wikipress_datatables_nonce_name'] ?? 'nonce' ),
 					'capability' => (string) ( $request['wikipress_datatables_capability'] ?? '' ),
@@ -208,6 +211,20 @@ final class DataTablesHelper {
 		$action = SanitizationHelper::key( (string) ( $options['action'] ?? $options['ajax_action'] ?? '' ) );
 		$source = SanitizationHelper::key( (string) ( $options['source'] ?? '' ) );
 		$is_server_side = ! empty( $options['serverSide'] ) || '' !== $source || is_callable( $options['handler'] ?? null );
+		$normalized_columns = self::columns( $columns );
+		if ( array_key_exists( 'rowGroup', $options ) ) {
+			$row_group = self::normalize_row_group( $options['rowGroup'], $normalized_columns );
+			if ( null !== $row_group ) {
+				if ( isset( $row_group['orderFixed'] ) ) {
+					$options['orderFixed'] = $row_group['orderFixed'];
+					unset( $row_group['orderFixed'] );
+				}
+				$options['rowGroup'] = $row_group;
+				$options['row_group'] = $row_group;
+			} else {
+				unset( $options['rowGroup'], $options['row_group'] );
+			}
+		}
 		if ( $is_server_side && '' === $action ) {
 			$action = 'wikipress_datatables_' . sanitize_key( $id );
 		}
@@ -265,6 +282,9 @@ final class DataTablesHelper {
 					'columns' => isset( $request['wikipress_datatables_columns'] ) && is_array( $request['wikipress_datatables_columns'] )
 						? array_values( $request['wikipress_datatables_columns'] )
 						: (array) ( $effective_config['columns'] ?? array() ),
+					'row_group' => isset( $request['wikipress_datatables_row_group'] ) && is_array( $request['wikipress_datatables_row_group'] )
+						? $request['wikipress_datatables_row_group']
+						: (array) ( $effective_config['row_group'] ?? array() ),
 					'nonce_action' => (string) ( $request['wikipress_datatables_nonce_action'] ?? $effective_config['nonce_action'] ?? '' ),
 					'nonce_name' => (string) ( $request['wikipress_datatables_nonce_name'] ?? $effective_config['nonce_name'] ?? 'nonce' ),
 					'capability' => (string) ( $request['wikipress_datatables_capability'] ?? $effective_config['capability'] ?? '' ),
@@ -300,6 +320,7 @@ final class DataTablesHelper {
 						'wikipress_datatables_joins' => (array) ( $options['joins'] ?? array() ),
 						'wikipress_datatables_where' => (array) ( $options['where'] ?? array() ),
 						'wikipress_datatables_columns' => $columns,
+						'wikipress_datatables_row_group' => (array) ( $options['row_group'] ?? array() ),
 						'wikipress_datatables_nonce_action' => $nonce_action,
 						'wikipress_datatables_nonce_name' => $nonce_name,
 						'wikipress_datatables_capability' => $capability,
@@ -419,6 +440,97 @@ final class DataTablesHelper {
 	}
 
 	/**
+	 * Normalize a RowGroup option for object-based Ajax data.
+	 *
+	 * @param mixed $row_group RowGroup option.
+	 * @param array $columns   Normalized table columns.
+	 * @return array<string,mixed>|null
+	 */
+	private static function normalize_row_group( $row_group, array $columns ): ?array {
+		if ( null === $row_group || false === $row_group ) {
+			return null;
+		}
+
+		if ( true === $row_group ) {
+			return array( 'dataSrc' => 0 );
+		}
+
+		if ( is_string( $row_group ) || is_int( $row_group ) ) {
+			$row_group = array( 'dataSrc' => $row_group );
+		} elseif ( is_array( $row_group ) && array_keys( $row_group ) === range( 0, count( $row_group ) - 1 ) ) {
+			$row_group = array( 'dataSrc' => array_values( $row_group ) );
+		} elseif ( ! is_array( $row_group ) ) {
+			return null;
+		}
+
+		if ( ! array_key_exists( 'dataSrc', $row_group ) ) {
+			$row_group['dataSrc'] = 0;
+		}
+
+		$data_src = $row_group['dataSrc'];
+		if ( is_array( $data_src ) ) {
+			$normalized_sources = array();
+			foreach ( $data_src as $source ) {
+				if ( is_int( $source ) ) {
+					$normalized_sources[] = $source;
+				} elseif ( is_string( $source ) && '' !== trim( $source ) ) {
+					$normalized_sources[] = SanitizationHelper::text( $source );
+				}
+			}
+			$row_group['dataSrc'] = array_values( $normalized_sources );
+		} elseif ( is_string( $data_src ) ) {
+			$row_group['dataSrc'] = SanitizationHelper::text( $data_src );
+		} elseif ( ! is_int( $data_src ) ) {
+			$row_group['dataSrc'] = 0;
+		}
+
+		if ( isset( $row_group['serverField'] ) && is_string( $row_group['serverField'] ) ) {
+			$row_group['serverField'] = SanitizationHelper::key( $row_group['serverField'] );
+		}
+
+		if ( ! array_key_exists( 'orderFixed', $row_group ) && isset( $row_group['dataSrc'] ) ) {
+			$order_fixed = array();
+			$sources = is_array( $row_group['dataSrc'] ) ? $row_group['dataSrc'] : array( $row_group['dataSrc'] );
+			foreach ( $sources as $source ) {
+				$index = self::row_group_column_index( $source, $columns );
+				if ( null !== $index ) {
+					$order_fixed[] = array( $index, 'asc' );
+				}
+			}
+			if ( ! empty( $order_fixed ) ) {
+				$row_group['orderFixed'] = $order_fixed;
+			}
+		}
+
+		return $row_group;
+	}
+
+	/**
+	 * Resolve a RowGroup data source to a table column index.
+	 *
+	 * @param string|int $source  RowGroup data source.
+	 * @param array      $columns Normalized table columns.
+	 * @return int|null
+	 */
+	private static function row_group_column_index( $source, array $columns ): ?int {
+		if ( is_int( $source ) ) {
+			return isset( $columns[ $source ] ) ? $source : null;
+		}
+
+		foreach ( array_values( $columns ) as $index => $column ) {
+			if (
+				$source === (string) $column['field']
+				|| $source === (string) $column['data']
+				|| $source === (string) $column['name']
+			) {
+				return $index;
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Merge DataTables option values into the helper default set.
 	 *
 	 * @since 1.0.0
@@ -456,6 +568,7 @@ final class DataTablesHelper {
 			'joins',
 			'where',
 			'row_callback',
+			'row_group',
 		);
 		$js_options = array();
 		foreach ( $options as $key => $value ) {
@@ -760,6 +873,28 @@ final class DataTablesHelper {
 			$query_args['order'] = $context['order'];
 		}
 
+		$row_group = isset( $config['row_group'] ) && is_array( $config['row_group'] ) ? $config['row_group'] : array();
+		$server_field = SanitizationHelper::key( (string) ( $row_group['serverField'] ?? '' ) );
+		if ( '' !== $server_field ) {
+			$post_order_fields = array(
+				'ID' => 'ID',
+				'post_title' => 'title',
+				'post_name' => 'name',
+				'post_status' => 'post_status',
+				'post_date' => 'date',
+				'post_modified' => 'modified',
+				'post_author' => 'author',
+				'post_type' => 'type',
+				'post_excerpt' => 'post_excerpt',
+				'menu_order' => 'menu_order',
+			);
+			if ( isset( $post_order_fields[ $server_field ] ) ) {
+				$query_args['orderby'] = $post_order_fields[ $server_field ];
+				$query_args['order'] = 'ASC';
+				unset( $query_args['meta_key'], $query_args['meta_type'] );
+			}
+		}
+
 		$query = new \WP_Query( $query_args );
 		$data = array();
 		foreach ( (array) $query->posts as $post ) {
@@ -875,6 +1010,25 @@ final class DataTablesHelper {
 				$args['orderby'] = $context['orderby'];
 			}
 			$args['order'] = $context['order'];
+		}
+
+		$row_group = isset( $config['row_group'] ) && is_array( $config['row_group'] ) ? $config['row_group'] : array();
+		$server_field = SanitizationHelper::key( (string) ( $row_group['serverField'] ?? '' ) );
+		$term_order_fields = array(
+			'term_id',
+			'name',
+			'slug',
+			'term_group',
+			'term_taxonomy_id',
+			'taxonomy',
+			'description',
+			'parent',
+			'count',
+		);
+		if ( '' !== $server_field && in_array( $server_field, $term_order_fields, true ) ) {
+			$args['orderby'] = $server_field;
+			$args['order'] = 'ASC';
+			unset( $args['meta_key'] );
 		}
 
 		$terms = get_terms( $args );

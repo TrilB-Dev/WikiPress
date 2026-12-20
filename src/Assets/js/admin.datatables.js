@@ -40,6 +40,54 @@ function parseOptions(element) {
   }
 }
 
+function normalizeRowGroup(rowGroup) {
+  if (!rowGroup) {
+    return null;
+  }
+
+  let normalized;
+  if (rowGroup === true) {
+    normalized = { dataSrc: 0 };
+  } else if (typeof rowGroup === 'string' || typeof rowGroup === 'number') {
+    normalized = { dataSrc: rowGroup };
+  } else if (Array.isArray(rowGroup)) {
+    normalized = { dataSrc: rowGroup };
+  } else if (typeof rowGroup === 'object') {
+    normalized = { ...rowGroup };
+  } else {
+    return null;
+  }
+
+  delete normalized.serverField;
+
+  const renderers = {
+    name(rows, group) {
+      return String(group);
+    },
+    count(rows) {
+      return `${rows.count()} ${rows.count() === 1 ? 'folder' : 'folders'}`;
+    },
+    name_count(rows, group) {
+      return `${group} (${rows.count()})`;
+    },
+  };
+
+  ['startRender', 'endRender'].forEach((key) => {
+    if (typeof normalized[key] === 'string') {
+      const renderer = renderers[normalized[key]];
+      if (renderer) {
+        normalized[key] = renderer;
+      } else {
+        delete normalized[key];
+      }
+    } else if (normalized[key] !== null && typeof normalized[key] !== 'function') {
+      delete normalized[key];
+    }
+  });
+
+  return normalized;
+}
+
 function initializeTable(element) {
   if (!(element instanceof HTMLTableElement)) {
     console.error('[WikiPress] DataTables target is not a table', element);
@@ -70,6 +118,7 @@ function initializeTable(element) {
       'joins',
       'where',
       'row_callback',
+      'row_group',
       'server_config',
       'handler',
       'nonce_action',
@@ -78,6 +127,13 @@ function initializeTable(element) {
     ].forEach((key) => {
       delete browserOptions[key];
     });
+
+    const rowGroup = normalizeRowGroup(browserOptions.rowGroup);
+    if (rowGroup) {
+      browserOptions.rowGroup = rowGroup;
+    } else {
+      delete browserOptions.rowGroup;
+    }
 
     const instance = new DataTable(element, browserOptions);
     instances.set(element, instance);
