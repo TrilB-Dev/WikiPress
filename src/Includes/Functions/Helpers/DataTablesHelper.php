@@ -55,7 +55,6 @@ final class DataTablesHelper {
             "rowreorder" => "RowReorder",
             "scroller" => "Scroller",
             "searchbuilder" => "SearchBuilder",
-            "select" => "Select",
         ];
     }
 

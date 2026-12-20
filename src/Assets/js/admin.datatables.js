@@ -5,7 +5,6 @@
  */
 import DataTable from 'datatables.net-bs5';
 import 'datatables.net-rowgroup-bs5';
-import 'datatables.net-select-bs5';
 
 const instances = new WeakMap();
 const selections = new WeakMap();
