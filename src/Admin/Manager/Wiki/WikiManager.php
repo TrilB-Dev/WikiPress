@@ -133,6 +133,12 @@ class WikiManager extends Manager {
             10,
             4,
         );
+        add_filter(
+            "wikipress_datatables_wiki_folder_terms_row",
+            ["\WikiPress\Admin\Manager\Wiki\Folders", "format_wiki_folder_datatable_row"],
+            10,
+            4,
+        );
     }
     /**
      * Register the assets for the mod manager.
