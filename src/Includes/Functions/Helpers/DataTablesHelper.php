@@ -107,6 +107,9 @@ final class DataTablesHelper {
 					'columns' => isset( $request['wikipress_datatables_columns'] ) && is_array( $request['wikipress_datatables_columns'] )
 						? array_values( $request['wikipress_datatables_columns'] )
 						: array(),
+					'child_rows' => isset( $request['wikipress_datatables_child_rows'] ) && is_array( $request['wikipress_datatables_child_rows'] )
+						? $request['wikipress_datatables_child_rows']
+						: array(),
 					'row_group' => isset( $request['wikipress_datatables_row_group'] ) && is_array( $request['wikipress_datatables_row_group'] )
 						? $request['wikipress_datatables_row_group']
 						: array(),
@@ -212,6 +215,15 @@ final class DataTablesHelper {
 		$source = SanitizationHelper::key( (string) ( $options['source'] ?? '' ) );
 		$is_server_side = ! empty( $options['serverSide'] ) || '' !== $source || is_callable( $options['handler'] ?? null );
 		$normalized_columns = self::columns( $columns );
+		if ( array_key_exists( 'childRows', $options ) ) {
+			$child_rows = self::normalize_child_rows( $options['childRows'] );
+			if ( null !== $child_rows ) {
+				$options['childRows'] = $child_rows;
+				$options['child_rows'] = $child_rows;
+			} else {
+				unset( $options['childRows'], $options['child_rows'] );
+			}
+		}
 		if ( array_key_exists( 'rowGroup', $options ) ) {
 			$row_group = self::normalize_row_group( $options['rowGroup'], $normalized_columns );
 			if ( null !== $row_group ) {
@@ -282,6 +294,9 @@ final class DataTablesHelper {
 					'columns' => isset( $request['wikipress_datatables_columns'] ) && is_array( $request['wikipress_datatables_columns'] )
 						? array_values( $request['wikipress_datatables_columns'] )
 						: (array) ( $effective_config['columns'] ?? array() ),
+					'child_rows' => isset( $request['wikipress_datatables_child_rows'] ) && is_array( $request['wikipress_datatables_child_rows'] )
+						? $request['wikipress_datatables_child_rows']
+						: (array) ( $effective_config['child_rows'] ?? array() ),
 					'row_group' => isset( $request['wikipress_datatables_row_group'] ) && is_array( $request['wikipress_datatables_row_group'] )
 						? $request['wikipress_datatables_row_group']
 						: (array) ( $effective_config['row_group'] ?? array() ),
@@ -320,6 +335,7 @@ final class DataTablesHelper {
 						'wikipress_datatables_joins' => (array) ( $options['joins'] ?? array() ),
 						'wikipress_datatables_where' => (array) ( $options['where'] ?? array() ),
 						'wikipress_datatables_columns' => $columns,
+						'wikipress_datatables_child_rows' => (array) ( $options['child_rows'] ?? array() ),
 						'wikipress_datatables_row_group' => (array) ( $options['row_group'] ?? array() ),
 						'wikipress_datatables_nonce_action' => $nonce_action,
 						'wikipress_datatables_nonce_name' => $nonce_name,
@@ -436,6 +452,34 @@ final class DataTablesHelper {
 			'type'      => in_array( strtoupper( $method ), array( 'GET', 'POST' ), true ) ? strtoupper( $method ) : 'POST',
 			'data'      => $data,
 			'dataSrc'   => $data_src,
+		);
+	}
+
+	/**
+	 * Normalize child-row hierarchy options.
+	 *
+	 * @param mixed $child_rows Child-row option.
+	 * @return array<string,mixed>|null
+	 */
+	private static function normalize_child_rows( $child_rows ): ?array {
+		if ( null === $child_rows || false === $child_rows ) {
+			return null;
+		}
+		if ( true === $child_rows ) {
+			return array(
+				'parentField' => 'parent',
+				'childrenField' => 'children',
+				'expanded' => false,
+			);
+		}
+		if ( ! is_array( $child_rows ) ) {
+			return null;
+		}
+
+		return array(
+			'parentField' => SanitizationHelper::text( (string) ( $child_rows['parentField'] ?? 'parent' ), 'parent' ),
+			'childrenField' => SanitizationHelper::text( (string) ( $child_rows['childrenField'] ?? 'children' ), 'children' ),
+			'expanded' => ! empty( $child_rows['expanded'] ),
 		);
 	}
 
@@ -568,6 +612,7 @@ final class DataTablesHelper {
 			'joins',
 			'where',
 			'row_callback',
+			'child_rows',
 			'row_group',
 		);
 		$js_options = array();
@@ -1035,7 +1080,19 @@ final class DataTablesHelper {
 		if ( is_wp_error( $terms ) ) {
 			return self::wp_empty_response( $request, $terms->get_error_message() );
 		}
-		if ( $hierarchical ) {
+		$child_rows = isset( $config['child_rows'] ) && is_array( $config['child_rows'] ) ? $config['child_rows'] : array();
+		$all_terms = array();
+		if ( ! empty( $child_rows ) ) {
+			$all_args = $args;
+			unset( $all_args['number'], $all_args['offset'], $all_args['search'], $all_args['include'], $all_args['orderby'], $all_args['order'], $all_args['meta_key'], $all_args['fields'] );
+			$all_args['number'] = 0;
+			$all_args['fields'] = 'all';
+			$all_terms = get_terms( $all_args );
+			if ( ! is_wp_error( $all_terms ) ) {
+				$terms = self::wp_root_terms_for_child_rows( (array) $all_terms );
+				$terms = array_slice( (array) $terms, $context['start'], $context['length'] > 0 ? $context['length'] : null );
+			}
+		} elseif ( $hierarchical ) {
 			$terms = self::wp_flatten_terms_hierarchical( (array) $terms );
 			$terms = array_slice( (array) $terms, $context['start'], $context['length'] > 0 ? $context['length'] : null );
 		}
@@ -1056,6 +1113,13 @@ final class DataTablesHelper {
 			$row['parent_term_id'] = absint( $term->parent );
 			$row['parent_name'] = $parent_term instanceof \WP_Term ? $parent_term->name : __( 'Top level', 'wikipress' );
 			$row['depth'] = absint( self::wp_term_depth( $term, $taxonomy ) );
+			if ( ! empty( $child_rows ) ) {
+				$children_field = SanitizationHelper::text( (string) ( $child_rows['childrenField'] ?? 'children' ), 'children' );
+				$row[ $children_field ] = self::wp_term_child_rows( $term, $all_terms, $columns, $request, $config );
+				$row['control'] = ! empty( $row[ $children_field ] )
+					? '<button type="button" class="btn btn-sm btn-outline-secondary border-0 wikipress-child-row-control" data-wikipress-child-control="true" aria-label="' . esc_attr( sprintf( __( 'Show children for %s', 'wikipress' ), $term->name ) ) . '" aria-expanded="false"><span aria-hidden="true">+</span></button>'
+					: '';
+			}
 			$parent_names[ $term->term_id ] = $row['parent_name'];
 			$row = apply_filters( 'wikipress_datatables_taxonomy_row', $row, $term, $request, $config );
 			if ( isset( $config['row_callback'] ) && is_callable( $config['row_callback'] ) ) {
@@ -1069,11 +1133,17 @@ final class DataTablesHelper {
 		$total_args['hide_empty'] = $config['hide_empty'] ?? ( $total_args['hide_empty'] ?? false );
 		$all_total = get_terms( array_merge( $total_args, array( 'fields' => 'ids', 'hide_empty' => false ) ) );
 		$records_total = is_array( $all_total ) ? count( $all_total ) : 0;
+		if ( ! empty( $child_rows ) && is_array( $all_terms ) ) {
+			$records_total = count( self::wp_root_terms_for_child_rows( $all_terms ) );
+		}
 
 		$filtered_args = $args;
 		unset( $filtered_args['number'], $filtered_args['offset'], $filtered_args['orderby'], $filtered_args['order'], $filtered_args['meta_key'], $filtered_args['fields'] );
 		$all_filtered = get_terms( array_merge( $filtered_args, array( 'fields' => 'ids' ) ) );
 		$records_filtered = is_array( $all_filtered ) ? count( $all_filtered ) : 0;
+		if ( ! empty( $child_rows ) ) {
+			$records_filtered = $records_total;
+		}
 
 		return array(
 			'draw' => absint( $request['draw'] ?? 0 ),
@@ -1217,6 +1287,63 @@ final class DataTablesHelper {
 			'permalink' => get_term_link( $term ),
 		);
 		return $core_fields[ $field ] ?? '';
+	}
+
+	/**
+	 * Return top-level terms for parent child-row records.
+	 *
+	 * @param array<int,\WP_Term> $terms Terms.
+	 * @return array<int,\WP_Term>
+	 */
+	private static function wp_root_terms_for_child_rows( array $terms ): array {
+		$roots = array();
+		foreach ( $terms as $term ) {
+			if ( $term instanceof \WP_Term && 0 === absint( $term->parent ) ) {
+				$roots[] = $term;
+			}
+		}
+		return $roots;
+	}
+
+	/**
+	 * Build child-row data for a taxonomy term.
+	 *
+	 * @param \WP_Term $parent_term Parent term.
+	 * @param array<int,\WP_Term> $terms All terms.
+	 * @param array<int,array<string,mixed>> $columns Table columns.
+	 * @param array<string,mixed> $request Ajax request.
+	 * @param array<string,mixed> $config Table config.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function wp_term_child_rows( \WP_Term $parent_term, array $terms, array $columns, array $request, array $config ): array {
+		$children_field = SanitizationHelper::text( (string) ( $config['child_rows']['childrenField'] ?? 'children' ), 'children' );
+		$children = array();
+		foreach ( $terms as $term ) {
+			if ( ! $term instanceof \WP_Term || absint( $term->parent ) !== absint( $parent_term->term_id ) ) {
+				continue;
+			}
+
+			$row = array();
+			foreach ( $columns as $column ) {
+				$field = (string) $column['field'];
+				$key = (string) $column['data'];
+				$row[ $key ] = self::wp_term_field_value( $term, $field, $column['meta_key'] );
+			}
+			$row['parent_term_id'] = absint( $term->parent );
+			$row['parent_name'] = $parent_term->name;
+			$row['depth'] = absint( self::wp_term_depth( $term, $term->taxonomy ) );
+			$row[ $children_field ] = self::wp_term_child_rows( $term, $terms, $columns, $request, $config );
+			$row['control'] = ! empty( $row[ $children_field ] )
+				? '<button type="button" class="btn btn-sm btn-outline-secondary border-0 wikipress-child-row-control" data-wikipress-child-control="true" aria-label="' . esc_attr( sprintf( __( 'Show children for %s', 'wikipress' ), $term->name ) ) . '" aria-expanded="false"><span aria-hidden="true">+</span></button>'
+				: '';
+
+			$row = apply_filters( 'wikipress_datatables_taxonomy_row', $row, $term, $request, $config );
+			if ( isset( $config['row_callback'] ) && is_callable( $config['row_callback'] ) ) {
+				$row = call_user_func( $config['row_callback'], $row, $term, $request, $config );
+			}
+			$children[] = $row;
+		}
+		return $children;
 	}
 
 	/**

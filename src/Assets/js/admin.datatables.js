@@ -88,6 +88,105 @@ function normalizeRowGroup(rowGroup) {
   return normalized;
 }
 
+function normalizeChildRows(childRows) {
+  if (!childRows) {
+    return null;
+  }
+  if (typeof childRows === 'boolean') {
+    return childRows ? { parentField: 'parent', childrenField: 'children', expanded: false } : null;
+  }
+  if (typeof childRows !== 'object') {
+    return null;
+  }
+  return {
+    parentField: typeof childRows.parentField === 'string' ? childRows.parentField : 'parent',
+    childrenField: typeof childRows.childrenField === 'string' ? childRows.childrenField : 'children',
+    expanded: childRows.expanded === true,
+  };
+}
+
+function formatChildRows(children, childrenField, depth = 0) {
+  if (!Array.isArray(children) || !children.length) {
+    return null;
+  }
+
+  const rows = [];
+  const flatten = (items, level) => {
+    items.forEach((child) => {
+      const name = child.name || '';
+      const slug = child.slug || '';
+      const count = child.count ?? '';
+      const actions = child.actions || '';
+      rows.push(
+        `<tr class="wikipress-child-row" data-depth="${level}">` +
+          `<td></td>` +
+          `<td></td>` +
+          `<td style="padding-left:${16 + level * 24}px"><div class="fw-semibold">${name}</div></td>` +
+          `<td>${slug}</td>` +
+          `<td>${child.parent_name || ''}</td>` +
+          `<td>${count}</td>` +
+          `<td class="text-end">${actions}</td>` +
+        `</tr>`
+      );
+      flatten(child[childrenField] || [], level + 1);
+    });
+  };
+  flatten(children, depth);
+  return `<table class="table table-borderless table-sm mb-0"><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function bindChildRows(element, instance, childRows) {
+  if (!childRows) {
+    return;
+  }
+
+  element.addEventListener('click', (event) => {
+    const control = event.target.closest('[data-wikipress-child-control]');
+    if (!control) {
+      return;
+    }
+
+    event.preventDefault();
+    const tr = control.closest('tr');
+    if (!tr) {
+      return;
+    }
+
+    const row = instance.row(tr);
+    if (row.child.isShown()) {
+      row.child.hide();
+      tr.classList.remove('shown');
+      control.querySelector('[aria-hidden]')?.replaceChildren(document.createTextNode('+'));
+      control.setAttribute('aria-expanded', 'false');
+      return;
+    }
+
+    const data = row.data();
+    const children = data?.[childRows.childrenField] || [];
+    const childMarkup = formatChildRows(children, childRows.childrenField);
+    if (!childMarkup) {
+      return;
+    }
+
+    row.child(childMarkup, 'wikipress-child-row-wrapper').show();
+    tr.classList.add('shown');
+    control.querySelector('[aria-hidden]')?.replaceChildren(document.createTextNode('-'));
+    control.setAttribute('aria-expanded', 'true');
+  });
+
+  if (childRows.expanded) {
+    instance.rows().every(function () {
+      const row = this;
+      const data = row.data();
+      const children = data?.[childRows.childrenField] || [];
+      const childMarkup = formatChildRows(children, childRows.childrenField);
+      if (childMarkup) {
+        row.child(childMarkup, 'wikipress-child-row-wrapper').show();
+      }
+    });
+  }
+}
+
 function initializeTable(element) {
   if (!(element instanceof HTMLTableElement)) {
     console.error('[WikiPress] DataTables target is not a table', element);
@@ -119,6 +218,7 @@ function initializeTable(element) {
       'where',
       'row_callback',
       'row_group',
+      'child_rows',
       'server_config',
       'handler',
       'nonce_action',
@@ -135,10 +235,18 @@ function initializeTable(element) {
       delete browserOptions.rowGroup;
     }
 
+    const childRows = normalizeChildRows(browserOptions.childRows);
+    if (!childRows) {
+      delete browserOptions.childRows;
+    } else {
+      browserOptions.childRows = childRows;
+    }
+
     const instance = new DataTable(element, browserOptions);
     instances.set(element, instance);
     selections.set(element, new Set());
     bindCheckboxSelection(element, instance);
+    bindChildRows(element, instance, childRows);
     element.dispatchEvent(new CustomEvent('wikipress:datatables:initialized', {
       detail: { instance, table: element },
     }));

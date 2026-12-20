@@ -2135,4 +2135,4 @@ table.dataTable.table-sm tbody td.select-checkbox::before {
   margin-top: -9px;
 }
 
-.wikipress-datatables-error{outline:2px solid #dc3545;outline-offset:2px}
+.wikipress-datatables-error{outline:2px solid #dc3545;outline-offset:2px}.wikipress-child-row-control{width:28px;height:28px;padding:0;line-height:1}.wikipress-child-row-wrapper td{background:#f8f9fa;padding:0}.wikipress-child-row td{border-top:1px solid #dee2e6}

@@ -69,6 +69,13 @@ class Folders extends WikiManager {
                         'wikipress-wiki-folders-table',
                         [
                             [
+                                'field' => 'control',
+                                'title' => '',
+                                'className' => 'text-center',
+                                'searchable' => false,
+                                'orderable' => false,
+                            ],
+                            [
                                 'field' => 'checkbox',
                                 'title' => '',
                                 'className' => 'text-center',
@@ -123,11 +130,10 @@ class Folders extends WikiManager {
                             'order' => [ [ 1, 'asc' ] ],
                             'responsive' => true,
                             'checkboxSelection' => true,
-                            'rowGroup' => [
-                                'dataSrc' => 'parent_name',
-                                'serverField' => 'parent',
-                                'startRender' => 'name_count',
-                                'endRender' => null,
+                            'childRows' => [
+                                'childrenField' => 'children',
+                                'parentField' => 'parent',
+                                'expanded' => false,
                             ],
                             'row_callback' => [ self::class, 'format_folder_datatable_row' ],
                         ]
@@ -262,7 +268,11 @@ class Folders extends WikiManager {
         $depth = absint( $row['depth'] ?? 0 );
         $image_id = absint( get_term_meta( $term_id, '_wp_wiki_folder_image', true ) );
         $image_url = $image_id > 0 ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : '';
+        $has_children = ! empty( $row['children'] );
 
+        $row['control'] = $has_children
+            ? '<button type="button" class="btn btn-sm btn-outline-secondary border-0 wikipress-child-row-control" data-wikipress-child-control="true" aria-label="' . esc_attr( sprintf( __( 'Show children for %s', 'wikipress' ), $folder->name ) ) . '"><span aria-hidden="true">+</span></button>'
+            : '';
         $row['checkbox'] =
             '<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="folder_ids[]" value="' .
             esc_attr( (string) $term_id ) .
