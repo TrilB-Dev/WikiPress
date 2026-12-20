@@ -4,23 +4,18 @@
  * @since 1.0.0
  */
 import DataTable from 'datatables.net-bs5';
-import 'datatables.net-autofill-bs5';
-import 'datatables.net-buttons-bs5';
-import 'datatables.net-colreorder-bs5';
-import DateTime from 'datatables.net-datetime';
-import 'datatables.net-fixedcolumns-bs5';
-import 'datatables.net-fixedheader-bs5';
-import 'datatables.net-keytable-bs5';
 import 'datatables.net-responsive-bs5';
-import 'datatables.net-rowgroup-bs5';
-import 'datatables.net-rowreorder-bs5';
-import 'datatables.net-scroller-bs5';
-import 'datatables.net-searchbuilder-bs5';
 import 'datatables.net-select-bs5';
 
 const instances = new WeakMap();
 const selections = new WeakMap();
-
+/**
+ * Parse the DataTables options from the element's dataset.
+ *
+ * @param {HTMLElement} element - The table element.
+ * @returns {Object} The parsed options.
+ * @since 1.0.0
+ */
 function parseOptions(element) {
   const raw = element.dataset.wikipressDatatableOptions
     || element.dataset.wikipressDatatablesOptions;
@@ -39,7 +34,13 @@ function parseOptions(element) {
     return {};
   }
 }
-
+/**
+ * Normalize the row group configuration.
+ *
+ * @param {Object|boolean|string|number} rowGroup - The row group configuration.
+ * @returns {Object|null} The normalized row group configuration or null if invalid.
+ * @since 1.0.0
+ */
 function normalizeRowGroup(rowGroup) {
   if (!rowGroup) {
     return null;
@@ -88,6 +89,13 @@ function normalizeRowGroup(rowGroup) {
   return normalized;
 }
 
+/**
+ * Normalize the child rows configuration.
+ *
+ * @param {Object|boolean} childRows - The child rows configuration.
+ * @returns {Object|null} The normalized child rows configuration or null if invalid.
+ * @since 1.0.0
+ */
 function normalizeChildRows(childRows) {
   if (!childRows) {
     return null;
@@ -104,7 +112,15 @@ function normalizeChildRows(childRows) {
     expanded: childRows.expanded === true,
   };
 }
-
+/**
+ * Format the child rows into HTML markup.
+ *
+ * @param {Array} children - The child rows data.
+ * @param {string} childrenField - The field name for child rows.
+ * @param {number} [depth=0] - The current depth level.
+ * @returns {string|null} The formatted child rows markup or null if no children.
+ * @since 1.0.0
+ */
 function formatChildRows(children, childrenField, depth = 0) {
   if (!Array.isArray(children) || !children.length) {
     return null;
@@ -119,13 +135,13 @@ function formatChildRows(children, childrenField, depth = 0) {
       const actions = child.actions || '';
       rows.push(
         `<tr class="wikipress-child-row" data-depth="${level}">` +
-          `<td></td>` +
-          `<td></td>` +
-          `<td style="padding-left:${16 + level * 24}px"><div class="fw-semibold">${name}</div></td>` +
-          `<td>${slug}</td>` +
-          `<td>${child.parent_name || ''}</td>` +
-          `<td>${count}</td>` +
-          `<td class="text-end">${actions}</td>` +
+        `<td></td>` +
+        `<td></td>` +
+        `<td style="padding-left:${16 + level * 24}px"><div class="fw-semibold">${name}</div></td>` +
+        `<td>${slug}</td>` +
+        `<td>${child.parent_name || ''}</td>` +
+        `<td>${count}</td>` +
+        `<td class="text-end">${actions}</td>` +
         `</tr>`
       );
       flatten(child[childrenField] || [], level + 1);
@@ -134,7 +150,14 @@ function formatChildRows(children, childrenField, depth = 0) {
   flatten(children, depth);
   return `<table class="table table-borderless table-sm mb-0"><tbody>${rows.join('')}</tbody></table>`;
 }
-
+/**
+ * Bind the child rows toggle functionality to the table element.
+ *
+ * @param {HTMLElement} element - The table element.
+ * @param {Object} instance - The DataTables instance.
+ * @param {Object|null} childRows - The normalized child rows configuration.
+ * @since 1.0.0
+ */
 function bindChildRows(element, instance, childRows) {
   if (!childRows) {
     return;
@@ -186,7 +209,13 @@ function bindChildRows(element, instance, childRows) {
     });
   }
 }
-
+/**
+ * Initialize a DataTable for the given table element.
+ *
+ * @param {HTMLElement} element - The table element.
+ * @returns {Object|null} The DataTables instance or null if initialization failed.
+ * @since 1.0.0
+ */
 function initializeTable(element) {
   if (!(element instanceof HTMLTableElement)) {
     console.error('[WikiPress] DataTables target is not a table', element);
@@ -261,7 +290,13 @@ function initializeTable(element) {
     return null;
   }
 }
-
+/**
+ * Bind the checkbox selection functionality to the table element.
+ *
+ * @param {HTMLElement} element - The table element.
+ * @param {Object} instance - The DataTables instance.
+ * @since 1.0.0
+ */
 function bindCheckboxSelection(element, instance) {
   if (!element.querySelector('.wikipress-select-all')) {
     return;
@@ -329,13 +364,22 @@ function bindCheckboxSelection(element, instance) {
   instance.on('draw', syncCheckboxes);
   syncCheckboxes();
 }
-
+/**
+ * Initialize all DataTables within the given root element.
+ *
+ * @param {HTMLElement} [root=document] - The root element to search for tables.
+ * @since 1.0.0
+ */
 function initializeAll(root = document) {
   root.querySelectorAll('table[data-wikipress-datatable="true"]').forEach((element) => {
     initializeTable(element);
   });
 }
-
+/**
+ * The global WikiPressDataTables object.
+ *
+ * @since 1.0.0
+ */
 window.WikiPressDataTables = Object.freeze({
   initializeAll,
   initializeTable,
@@ -360,7 +404,11 @@ window.WikiPressDataTables = Object.freeze({
     }
   },
 });
-
+/**
+ * Automatically initialize all DataTables on page load.
+ *
+ * @since 1.0.0
+ */
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => initializeAll());
 } else {
