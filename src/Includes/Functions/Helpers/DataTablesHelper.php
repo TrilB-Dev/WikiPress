@@ -546,7 +546,6 @@ final class DataTablesHelper {
             "ordering" => true,
             "info" => true,
             "processing" => true,
-            "responsive" => true,
             "autoWidth" => false,
         ];
 
@@ -1323,12 +1322,28 @@ final class DataTablesHelper {
      * @return array<string,array<int,array<string,mixed>>>
      */
     private static function asset_bundle(): array {
+        $style_path = defined("WIKIPRESS_ASSETS")
+            ? WIKIPRESS_ASSETS . "/dist/css/admin.datatables.css"
+            : "";
+        $script_path = defined("WIKIPRESS_ASSETS")
+            ? WIKIPRESS_ASSETS . "/dist/js/admin.datatables.js"
+            : "";
+        $style_version =
+            "" !== $style_path && is_file($style_path) && false !== filemtime($style_path)
+                ? WIKIPRESS_VERSION . "." . filemtime($style_path)
+                : WIKIPRESS_VERSION;
+        $script_version =
+            "" !== $script_path && is_file($script_path) && false !== filemtime($script_path)
+                ? WIKIPRESS_VERSION . "." . filemtime($script_path)
+                : WIKIPRESS_VERSION;
+
         return [
             "styles" => [
                 [
                     "handle" => "wikipress-admin-datatables",
                     "src" => WIKIPRESS_ASSETS_URL . "/dist/css/admin.datatables.css",
                     "deps" => ["wikipress-admin-ui"],
+                    "version" => $style_version,
                 ],
             ],
             "scripts" => [
@@ -1337,6 +1352,7 @@ final class DataTablesHelper {
                     "src" => WIKIPRESS_ASSETS_URL . "/dist/js/admin.datatables.js",
                     "deps" => ["wikipress-admin-ui", "wikipress-bootstrap"],
                     "in_footer" => true,
+                    "version" => $script_version,
                 ],
             ],
         ];

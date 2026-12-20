@@ -27,7 +27,7 @@ if (!defined("WPINC")) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define("WIKIPRESS_VERSION", "0.0.11");
+define("WIKIPRESS_VERSION", "0.0.12");
 define("WIKIPRESS_NAME", "wikipress");
 define("WIKIPRESS_DEFAULT_LANGUAGE", "en_GB");
 define("WIKIPRESS_FILE", __FILE__);

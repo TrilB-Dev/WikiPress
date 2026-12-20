@@ -4,7 +4,6 @@
  * @since 1.0.0
  */
 import DataTable from 'datatables.net-bs5';
-import 'datatables.net-select-bs5';
 
 const instances = new WeakMap();
 const selections = new WeakMap();
@@ -66,6 +65,17 @@ function initializeTable(element) {
             'nonce_action',
             'nonce_name',
             'capability',
+            'select',
+            'responsive',
+            'rowGroup',
+            'columnControl',
+            'searchBuilder',
+            'rowReorder',
+            'fixedHeader',
+            'fixedColumns',
+            'colReorder',
+            'keyTable',
+            'scroller',
         ].forEach((key) => {
             delete browserOptions[key];
         });
