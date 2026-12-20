@@ -6,14 +6,6 @@
  * © SpryMedia Ltd - datatables.net/license
  */
 
-/*! Responsive 4.1.1 for DataTables
- * Copyright (c) SpryMedia Ltd - datatables.net/license
- */
-
-/*! Responsive Bootstrap 5 styling 4.1.1 for DataTables
- * Copyright (c) SpryMedia Ltd - datatables.net/license
- */
-
 /*! Select 4.1.1 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */

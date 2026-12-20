@@ -4,19 +4,6 @@
  * @since 1.0.0
  */
 import DataTable from 'datatables.net-bs5';
-import 'datatables.net-autofill-bs5';
-import 'datatables.net-buttons-bs5';
-import 'datatables.net-colreorder-bs5';
-import 'datatables.net-columncontrol-bs5';
-import DateTime from 'datatables.net-datetime';
-import 'datatables.net-fixedcolumns-bs5';
-import 'datatables.net-fixedheader-bs5';
-import 'datatables.net-keytable-bs5';
-import 'datatables.net-responsive-bs5';
-import 'datatables.net-rowgroup-bs5';
-import 'datatables.net-rowreorder-bs5';
-import 'datatables.net-scroller-bs5';
-import 'datatables.net-searchbuilder-bs5';
 import 'datatables.net-select-bs5';
 
 const instances = new WeakMap();
@@ -57,7 +44,33 @@ function initializeTable(element) {
     }
 
     try {
-        const instance = new DataTable(element, options);
+        const browserOptions = { ...options };
+        [
+            'source',
+            'taxonomy',
+            'post_type',
+            'post_status',
+            'hide_empty',
+            'meta_search_keys',
+            'query_args',
+            'table',
+            'primary_key',
+            'joins',
+            'where',
+            'row_callback',
+            'row_group',
+            'child_rows',
+            'childRows',
+            'server_config',
+            'handler',
+            'nonce_action',
+            'nonce_name',
+            'capability',
+        ].forEach((key) => {
+            delete browserOptions[key];
+        });
+
+        const instance = new DataTable(element, browserOptions);
         instances.set(element, instance);
         selections.set(element, new Set());
         bindCheckboxSelection(element, instance);
