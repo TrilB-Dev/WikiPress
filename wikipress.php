@@ -13,7 +13,7 @@
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain:       wikipress
- * Version:           0.0.9
+ * Version:           0.0.11
  * Domain Path:       src/languages
  */
 
@@ -27,7 +27,7 @@ if (!defined("WPINC")) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define("WIKIPRESS_VERSION", "0.0.9");
+define("WIKIPRESS_VERSION", "0.0.11");
 define("WIKIPRESS_NAME", "wikipress");
 define("WIKIPRESS_DEFAULT_LANGUAGE", "en_GB");
 define("WIKIPRESS_FILE", __FILE__);
