@@ -5,8 +5,18 @@
  */
 import DataTable from 'datatables.net-bs5';
 import 'datatables.net-autofill-bs5';
+import 'datatables.net-buttons-bs5';
+import 'datatables.net-colreorder-bs5';
+import 'datatables.net-columncontrol-bs5';
+import DateTime from 'datatables.net-datetime';
+import 'datatables.net-fixedcolumns-bs5';
+import 'datatables.net-fixedheader-bs5';
+import 'datatables.net-keytable-bs5';
 import 'datatables.net-rowgroup-bs5';
 import 'datatables.net-responsive-bs5';
+import 'datatables.net-rowreorder-bs5';
+import 'datatables.net-scroller-bs5';
+import 'datatables.net-searchbuilder-bs5';
 
 const instances = new WeakMap();
 const selections = new WeakMap();
