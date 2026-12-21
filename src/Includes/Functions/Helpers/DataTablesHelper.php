@@ -461,6 +461,14 @@ final class DataTablesHelper {
                 $header_attributes["data-dt-order"] = "disable";
             }
             $header_content = esc_html($column["title"]);
+            if ("checkbox" === (string) $column["field"]) {
+                $header_attributes["aria-label"] = __("Select all rows", "wikipress");
+                $header_attributes["style"] = "width:42px";
+                $header_content =
+                    '<input type="checkbox" class="form-check-input wikipress-select-all" aria-label="' .
+                    esc_attr__("Select all rows", "wikipress") .
+                    '" />';
+            }
             $html .= "<th " . self::attributes(array_filter($header_attributes)) . ">" . $header_content . "</th>";
         }
         $html .= "</tr></thead>";

@@ -40,5 +40,13 @@ test('loads the wiki folders table without browser errors', async ({ page }) => 
   const table = page.locator('#wikipress-wiki-folders-table');
   await expect(table).toBeVisible();
   await expect(page.locator('#wikipress-wiki-folders-table tbody tr').first()).toBeVisible();
+  const rowCheckboxes = page.locator('#wikipress-wiki-folders-table tbody .wikipress-row-checkbox');
+  const selectAll = page.locator('#wikipress-wiki-folders-table thead .wikipress-select-all');
+  if (await rowCheckboxes.count()) {
+    await selectAll.check();
+    await expect(rowCheckboxes.first()).toBeChecked();
+    await selectAll.uncheck();
+    await expect(rowCheckboxes.first()).not.toBeChecked();
+  }
   expect(pageErrors).toEqual([]);
 });
