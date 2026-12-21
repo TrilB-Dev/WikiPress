@@ -466,7 +466,6 @@ class Wikis extends WikiManager {
                 'lengthMenu' => array( 10, 25, 50, 100 ),
                 'order' => array( array( 0, 'asc' ) ),
                 'responsive' => true,
-                'checkboxSelection' => true,
                 'row_callback' => [self::class, 'format_wiki_datatable_row'],
             ],
         );
@@ -545,7 +544,6 @@ class Wikis extends WikiManager {
                 'lengthMenu' => array( 10, 25, 50, 100 ),
                 'order' => array( array( 0, 'asc' ) ),
                 'responsive' => true,
-                'checkboxSelection' => true,
                 'row_callback' => [self::class, 'format_wiki_page_datatable_row'],
             ),
         );
@@ -622,12 +620,6 @@ class Wikis extends WikiManager {
 			: __("Last Modified", "wikipress");
 		$date_value = $modified === $published ? $published : $modified;
 
-		$row["checkbox"] =
-			'<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="wiki_page_ids[]" value="' .
-			esc_attr((string) $wiki_pages->ID) .
-			'" aria-label="' .
-			esc_attr(sprintf(__("Select wiki page %s", "wikipress"), get_the_title($wiki_pages))) .
-			'" />';
 		$row["title"] = '<div class="fw-semibold">' . esc_html(get_the_title($wiki_pages)) . '</div>';
 		$row["author"] = esc_html($author ? $author->display_name : __("Unknown owner", "wikipress"));
 		$row["date"] = '<div class="small">' . esc_html($date_type) . "<br>" . esc_html($date_value) . "</div>";

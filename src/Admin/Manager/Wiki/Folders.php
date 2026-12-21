@@ -69,20 +69,6 @@ class Folders extends WikiManager {
                         'wikipress-wiki-folders-table',
                         [
                             [
-                                'field' => 'control',
-                                'title' => '',
-                                'className' => 'text-center',
-                                'searchable' => false,
-                                'orderable' => false,
-                            ],
-                            [
-                                'field' => 'checkbox',
-                                'title' => '',
-                                'className' => 'text-center',
-                                'searchable' => false,
-                                'orderable' => false,
-                            ],
-                            [
                                 'field' => 'name',
                                 'title' => __( 'Name', 'wikipress' ),
                             ],
@@ -129,7 +115,6 @@ class Folders extends WikiManager {
                             'lengthMenu' => [ 10, 25, 50, 100 ],
                             'order' => [ [ 1, 'asc' ] ],
                             'responsive' => true,
-                            'checkboxSelection' => true,
                             'childRows' => [
                                 'childrenField' => 'children',
                                 'parentField' => 'parent',
@@ -273,12 +258,6 @@ class Folders extends WikiManager {
         $row['control'] = $has_children
             ? '<button type="button" class="btn btn-sm btn-outline-secondary border-0 wikipress-child-row-control" data-wikipress-child-control="true" aria-label="' . esc_attr( sprintf( __( 'Show children for %s', 'wikipress' ), $folder->name ) ) . '"><span aria-hidden="true">+</span></button>'
             : '';
-        $row['checkbox'] =
-            '<input type="checkbox" class="form-check-input wikipress-row-checkbox" name="folder_ids[]" value="' .
-            esc_attr( (string) $term_id ) .
-            '" aria-label="' .
-            esc_attr( sprintf( __( 'Select folder %s', 'wikipress' ), $folder->name ) ) .
-            '" />';
         $row['name'] =
             '<div class="fw-semibold d-flex align-items-center gap-2" style="margin-left:' . esc_attr( (string) ( $depth * 24 ) ) . 'px">' .
             ( $image_url ? '<img src="' . esc_url( $image_url ) . '" alt="" class="rounded" width="32" height="32" style="object-fit:cover" />' : '' ) .
