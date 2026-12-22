@@ -83,6 +83,12 @@ class Folders extends WikiManager {
                                 'orderable' => false,
                             ],
                             [
+                                'field' => 'image',
+                                'title' => __( 'Image', 'wikipress' ),
+                                'searchable' => false,
+                                'orderable' => false,
+                            ],
+                            [
                                 'field' => 'name',
                                 'title' => __( 'Name', 'wikipress' ),
                             ],
@@ -175,7 +181,7 @@ class Folders extends WikiManager {
         }
         ?>
         <div class="modal fade" id="wikipress-folder-modal" tabindex="-1" aria-labelledby="wikipress-folder-modal-label" aria-hidden="true">
-            <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="wikipress-folder-modal-label" data-folder-modal-title>
@@ -190,40 +196,75 @@ class Folders extends WikiManager {
                         <div class="modal-body">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label" for="wikipress-folder-name"><?php esc_html_e( 'Name', 'wikipress' ); ?></label>
+                                    <?php echo FormFieldHelper::label(
+                                        'wikipress-folder-name',
+                                        __( 'Name', 'wikipress' ),
+                                        [ 'class' => 'form-label' ]
+                                    ); ?>
                                     <?php echo FormFieldHelper::text_input(
                                         'wikipress_folder[name]',
                                         '',
-                                        [ 'id' => 'wikipress-folder-name', 'required' => 'required' ]
+                                        [ 
+                                            'id' => 'wikipress-folder-name', 
+                                            'required' => 'required',
+                                            'class' => 'w-100'
+                                        ]
                                     ); ?>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="wikipress-folder-slug"><?php esc_html_e( 'Slug', 'wikipress' ); ?></label>
+                                    <?php echo FormFieldHelper::label(
+                                        'wikipress-folder-slug',
+                                        __( 'Slug', 'wikipress' ),
+                                        [ 'class' => 'form-label' ]
+                                    ); ?>
                                     <?php echo FormFieldHelper::text_input(
                                         'wikipress_folder[slug]',
                                         '',
-                                        [ 'id' => 'wikipress-folder-slug' ]
+                                        [ 
+                                            'id' => 'wikipress-folder-slug',
+                                            'class' => 'w-100'
+                                        ]
                                     ); ?>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label" for="wikipress-folder-description"><?php esc_html_e( 'Description', 'wikipress' ); ?></label>
+                                    <?php echo FormFieldHelper::label(
+                                        'wikipress-folder-description',
+                                        __( 'Description', 'wikipress' ),
+                                        [ 'class' => 'form-label' ]
+                                    ); ?>
                                     <?php echo FormFieldHelper::textarea(
                                         'wikipress_folder[description]',
                                         '',
-                                        [ 'id' => 'wikipress-folder-description', 'rows' => 4 ]
+                                        [ 
+                                            'id' => 'wikipress-folder-description', 
+                                            'rows' => 4,
+                                            'class' => 'w-100',
+                                        ]
                                     ); ?>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="wikipress-folder-parent"><?php esc_html_e( 'Parent', 'wikipress' ); ?></label>
+                                    <?php echo FormFieldHelper::label(
+                                        'wikipress-folder-parent',
+                                        __( 'Parent', 'wikipress' ),
+                                        [ 'class' => 'form-label' ]
+                                    ); ?>
                                     <?php echo FormFieldHelper::select(
                                         'wikipress_folder[parent]',
                                         $parent_options,
                                         '',
-                                        [ 'id' => 'wikipress-folder-parent' ]
+                                        [ 
+                                            'id' => 'wikipress-folder-parent' 
+                                        ]
                                     ); ?>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label"><?php esc_html_e( 'Image', 'wikipress' ); ?></label>
+                                <div class="col-md-12">
+                                    <?php echo FormFieldHelper::label(
+                                        'wikipress-folder-image',
+                                        __( 'Image', 'wikipress' ),
+                                        [ 
+                                            'class' => 'form-label' 
+                                        ]
+                                    ); ?>
                                     <?php echo WPMediaHelper::create(
                                         '',
                                         [
@@ -233,7 +274,10 @@ class Folders extends WikiManager {
                                             'return_value' => 'id',
                                             'show_remove' => true,
                                         ],
-                                        [ 'class' => 'img-fluid rounded', 'show_remove' => true ]
+                                        [ 
+                                            'class' => 'img-fluid rounded', 
+                                            'show_remove' => true 
+                                        ]
                                     ); ?>
                                 </div>
                             </div>
@@ -279,6 +323,8 @@ class Folders extends WikiManager {
             '" aria-label="' .
             esc_attr( sprintf( __( 'Select folder %s', 'wikipress' ), $folder->name ) ) .
             '" />';
+        $row['image'] =
+            $image_url ? '<img src="' . esc_url( $image_url ) . '" alt="" class="rounded" width="32" height="32" style="object-fit:cover" />' : '';
         $row['name'] =
             '<div class="fw-semibold d-flex align-items-center gap-2" style="margin-left:' . esc_attr( (string) ( $depth * 24 ) ) . 'px">' .
             ( $image_url ? '<img src="' . esc_url( $image_url ) . '" alt="" class="rounded" width="32" height="32" style="object-fit:cover" />' : '' ) .
