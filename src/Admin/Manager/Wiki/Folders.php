@@ -327,7 +327,6 @@ class Folders extends WikiManager {
             $image_url ? '<img src="' . esc_url( $image_url ) . '" alt="" class="rounded" width="32" height="32" style="object-fit:cover" />' : '';
         $row['name'] =
             '<div class="fw-semibold d-flex align-items-center gap-2" style="margin-left:' . esc_attr( (string) ( $depth * 24 ) ) . 'px">' .
-            ( $image_url ? '<img src="' . esc_url( $image_url ) . '" alt="" class="rounded" width="32" height="32" style="object-fit:cover" />' : '' ) .
             '<span>' . esc_html( $folder->name ) . '</span>' .
             '</div>';
         $row['slug'] = esc_html( $folder->slug );
