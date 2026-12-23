@@ -134,8 +134,8 @@ class WikiManager extends Manager {
             4,
         );
         add_filter(
-            "wikipress_datatables_wiki_folder_terms_row",
-            ["\WikiPress\Admin\Manager\Wiki\Folders", "format_wiki_folder_datatable_row"],
+            "wikipress_datatables_wp_wiki_folder_taxonomy_row",
+            ["\WikiPress\Admin\Manager\Wiki\Folders", "format_folder_datatable_row"],
             10,
             4,
         );
