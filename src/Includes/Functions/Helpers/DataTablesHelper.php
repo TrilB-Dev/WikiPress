@@ -356,6 +356,7 @@ final class DataTablesHelper {
                         "table_id" => sanitize_html_class(
                             (string) ($request["table_id"] ?? ($server_config["table_id"] ?? "")),
                         ),
+                        "row_callback" => $server_config["row_callback"] ?? null,
                     ];
                     return self::server_response($resolved_config, $request);
                 },
@@ -984,6 +985,11 @@ final class DataTablesHelper {
                 $row[$key] = self::wp_term_field_value($term, $field, $column["meta_key"]);
             }
             $row = apply_filters("wikipress_datatables_taxonomy_row", $row, $term, $request, $config);
+            $taxonomy_filter = "wikipress_datatables_" . $taxonomy . "_taxonomy_row";
+            $row = apply_filters($taxonomy_filter, $row, $term, $request, $config);
+            if (isset($config["row_callback"]) && is_callable($config["row_callback"])) {
+                $row = call_user_func($config["row_callback"], $row, $term, $request, $config);
+            }
             $data[] = $row;
         }
 

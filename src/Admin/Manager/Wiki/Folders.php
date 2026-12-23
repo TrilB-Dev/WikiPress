@@ -65,85 +65,85 @@ class Folders extends WikiManager {
                         ); ?>
                     </div>
                     <?php
-                    echo DataTablesHelper::table(
-                        'wikipress-wiki-folders-table',
-                        [
+                        echo DataTablesHelper::table(
+                            'wikipress-wiki-folders-table',
                             [
-                                'field' => 'control',
-                                'title' => '',
-                                'className' => 'text-center',
-                                'searchable' => false,
-                                'orderable' => false,
+                                [
+                                    'field' => 'control',
+                                    'title' => '',
+                                    'className' => 'text-center',
+                                    'searchable' => false,
+                                    'orderable' => false,
+                                ],
+                                [
+                                    'field' => 'checkbox',
+                                    'title' => '',
+                                    'className' => 'text-center',
+                                    'searchable' => false,
+                                    'orderable' => false,
+                                ],
+                                [
+                                    'field' => 'image',
+                                    'title' => __( 'Image', 'wikipress' ),
+                                    'searchable' => false,
+                                    'orderable' => false,
+                                ],
+                                [
+                                    'field' => 'name',
+                                    'title' => __( 'Name', 'wikipress' ),
+                                ],
+                                [
+                                    'field' => 'slug',
+                                    'title' => __( 'Slug', 'wikipress' ),
+                                ],
+                                [
+                                    'field' => 'parent_name',
+                                    'title' => __( 'Parent', 'wikipress' ),
+                                    'orderable' => false,
+                                ],
+                                [
+                                    'field' => 'count',
+                                    'title' => __( 'Wikis', 'wikipress' ),
+                                    'className' => 'text-nowrap',
+                                ],
+                                [
+                                    'field' => 'actions',
+                                    'title' => __( 'Actions', 'wikipress' ),
+                                    'className' => 'text-end',
+                                    'searchable' => false,
+                                    'orderable' => false,
+                                ],
                             ],
+                            [],
                             [
-                                'field' => 'checkbox',
-                                'title' => '',
-                                'className' => 'text-center',
-                                'searchable' => false,
-                                'orderable' => false,
-                            ],
-                            [
-                                'field' => 'image',
-                                'title' => __( 'Image', 'wikipress' ),
-                                'searchable' => false,
-                                'orderable' => false,
-                            ],
-                            [
-                                'field' => 'name',
-                                'title' => __( 'Name', 'wikipress' ),
-                            ],
-                            [
-                                'field' => 'slug',
-                                'title' => __( 'Slug', 'wikipress' ),
-                            ],
-                            [
-                                'field' => 'parent_name',
-                                'title' => __( 'Parent', 'wikipress' ),
-                                'orderable' => false,
-                            ],
-                            [
-                                'field' => 'count',
-                                'title' => __( 'Wikis', 'wikipress' ),
-                                'className' => 'text-nowrap',
-                            ],
-                            [
-                                'field' => 'actions',
-                                'title' => __( 'Actions', 'wikipress' ),
-                                'className' => 'text-end',
-                                'searchable' => false,
-                                'orderable' => false,
-                            ],
-                        ],
-                        [],
-                        [
-                            'class' => 'table align-middle mb-0',
-                            'source' => 'taxonomy',
-                            'taxonomy' => 'wp_wiki_folder',
-                            'serverSide' => true,
-                            'capability' => 'wikipress_manager_folders_view',
-                            'nonce_action' => 'wikipress_wiki_folders_table',
-                            'nonce_name' => 'nonce',
-                            'hide_empty' => false,
-                            'query_args' => [
+                                'class' => 'table align-middle mb-0',
+                                'source' => 'taxonomy',
+                                'taxonomy' => 'wp_wiki_folder',
+                                'serverSide' => true,
+                                'capability' => 'wikipress_manager_folders_view',
+                                'nonce_action' => 'wikipress_wiki_folders_table',
+                                'nonce_name' => 'nonce',
                                 'hide_empty' => false,
-                                'orderby' => 'name',
-                                'order' => 'ASC',
-                                'hierarchical' => true,
-                            ],
-                            'processing' => true,
-                            'pageLength' => 25,
-                            'lengthMenu' => [ 10, 25, 50, 100 ],
-                            'order' => [ [ 1, 'asc' ] ],
-                            'responsive' => true,
-                            'checkboxSelection' => true,
-                            'childRows' => [
-                                'childrenField' => 'children',
-                                'parentField' => 'parent',
-                                'expanded' => false,
-                            ],
-                            'row_callback' => [ self::class, 'format_folder_datatable_row' ],
-                        ]
-                    );
+                                'query_args' => [
+                                    'hide_empty' => false,
+                                    'orderby' => 'name',
+                                    'order' => 'ASC',
+                                    'hierarchical' => true,
+                                ],
+                                'processing' => true,
+                                'pageLength' => 25,
+                                'lengthMenu' => [ 10, 25, 50, 100 ],
+                                'order' => [ [ 1, 'asc' ] ],
+                                'responsive' => true,
+                                'checkboxSelection' => true,
+                                'childRows' => [
+                                    'childrenField' => 'children',
+                                    'parentField' => 'parent',
+                                    'expanded' => false,
+                                ],
+                                'row_callback' => [ self::class, 'format_folder_datatable_row' ],
+                            ]
+                        );
                     ?>
                 </div>
             </div>
@@ -334,35 +334,35 @@ class Folders extends WikiManager {
         $row['count'] = absint( $folder->count );
         $row['actions'] =
             '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Folder actions', 'wikipress' ) . '">' .
-            FormFieldHelper::button(
-                FAHelper::faicon( 'pen-to-square' ),
-                [
-                    'type' => 'button',
-                    'class' => 'btn btn-outline-secondary btn-sm',
-                    'data-bs-toggle' => 'modal',
-                    'data-bs-target' => '#wikipress-folder-modal',
-                    'data-wikipress-folder-action' => 'edit',
-                    'data-folder-id' => $term_id,
-                    'data-folder-name' => $folder->name,
-                    'data-folder-slug' => $folder->slug,
-                    'data-folder-description' => $folder->description,
-                    'data-folder-parent' => absint( $folder->parent ),
-                    'data-folder-image' => $image_id,
-                ]
-            ) .
-            FormFieldHelper::button(
-                FAHelper::faicon( 'trash' ),
-                [
-                    'type' => 'button',
-                    'class' => 'btn btn-outline-danger btn-sm',
-                    'data-bs-toggle' => 'modal',
-                    'data-bs-target' => '#wikipress-actions-modal',
-                    'data-wikipress-action' => 'delete-folder',
-                    'data-folder-id' => $term_id,
-                    'data-folder-title' => $folder->name,
-                    'data-folder-nonce' => wp_create_nonce( 'wikipress_delete_folders' ),
-                ]
-            ) .
+                FormFieldHelper::button(
+                    FAHelper::faicon( 'pen-to-square' ),
+                    [
+                        'type' => 'button',
+                        'class' => 'btn btn-outline-secondary btn-sm',
+                        'data-bs-toggle' => 'modal',
+                        'data-bs-target' => '#wikipress-folder-modal',
+                        'data-wikipress-folder-action' => 'edit',
+                        'data-folder-id' => $term_id,
+                        'data-folder-name' => $folder->name,
+                        'data-folder-slug' => $folder->slug,
+                        'data-folder-description' => $folder->description,
+                        'data-folder-parent' => absint( $folder->parent ),
+                        'data-folder-image' => $image_id,
+                    ]
+                ) .
+                FormFieldHelper::button(
+                    FAHelper::faicon( 'trash' ),
+                    [
+                        'type' => 'button',
+                        'class' => 'btn btn-outline-danger btn-sm',
+                        'data-bs-toggle' => 'modal',
+                        'data-bs-target' => '#wikipress-actions-modal',
+                        'data-wikipress-action' => 'delete-folder',
+                        'data-folder-id' => $term_id,
+                        'data-folder-title' => $folder->name,
+                        'data-folder-nonce' => wp_create_nonce( 'wikipress_delete_folders' ),
+                    ]
+                ) .
             '</div>';
 
         return $row;
