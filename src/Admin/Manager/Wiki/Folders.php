@@ -330,6 +330,7 @@ class Folders extends WikiManager {
             '<span>' . esc_html( $folder->name ) . '</span>' .
             '</div>';
         $row['slug'] = esc_html( $folder->slug );
+        $row['parent'] = absint( $folder->parent );
         $row['count'] = absint( $folder->count );
         $row['actions'] =
             '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Folder actions', 'wikipress' ) . '">' .
