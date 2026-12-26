@@ -45,6 +45,8 @@ class Stream
         foreach (static::$protocols as $protocol) {
             set_error_handler(function () {
             });
+            // `stream_wrapper_restore()` alone never frees the user wrapper's resource.
+            stream_wrapper_unregister($protocol);
             stream_wrapper_restore($protocol);
             restore_error_handler();
         }
@@ -141,7 +143,7 @@ class Stream
                 }
             });
         }
-        if ($shouldReturnResource) {
+        if ($shouldReturnResource && is_object($resource)) {
             return ($result !== false) ? $resource : false;
         }
         return $result;
@@ -266,7 +268,7 @@ class Stream
 
     public function dir_opendir($path, $options)
     {
-        $this->resource = static::alternate('opendir', null, __FUNCTION__, [$path], [$options], $this->context);
+        $this->resource = static::alternate('opendir', null, __FUNCTION__, [$path], [$options], $this->context, true);
         return $this->resource !== false;
     }
 
