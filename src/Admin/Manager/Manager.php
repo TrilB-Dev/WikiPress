@@ -180,22 +180,23 @@ abstract class Manager {
     /**
      * Render the shared admin page header.
      *
-     * @param string $title Page title.
      * @return void
      * @since 1.0.0
      */
-    protected function header(string $title): void {
-        echo '<div class="wrap wikipress-admin">';
-        Header::render();
-        ?>
-		<main class="wikipress-admin-main">
-			<div class="container-fluid wikipress-shell px-3 px-lg-4 py-4">
-				<div class="row g-4">
-					<?php Sidebar::render(); ?>
-					<section class="col-12 col-lg flex-grow-1" aria-labelledby="wikipress-page-title">
-		<?php
+    protected function header(): void {
+        echo '<div class="wrap wikipress-admin">'; ?>
+        <div class="wp--app-layout">
+            <?php Sidebar::render(); ?>
+            <div class="wp--app-content">
+                <?php Header::render(); ?>
+                <main class="wp--admin-main">
+                    <div class="container-fluid wp--shell px-lg-3 py-4">
+                        <section aria-labelledby="wp--page-title">
+                            <!--<div class="wp-page-heading d-flex flex-wrap align-items-end justify-content-between gap-1 mb-1">
+                                <h1 class="h1 mb-0" id="wp-page-title"></h1>
+                            </div>-->
+        <?php
     }
-
     /**
      * Render the shared admin page footer.
      *
@@ -206,7 +207,23 @@ abstract class Manager {
         Footer::render();
         echo "</div>";
     }
-
+    /**
+     * Render a dashboard statistic card.
+     *
+     * @param string $label Card label.
+     * @param mixed  $value Card value.
+     * @param string $slug Destination admin page slug.
+     * @return void
+     * @since 1.0.0
+     */
+    protected function card(string $label, $value, string $slug): void {
+        printf(
+            '<div class="col-md-6 col-xl-3 mb-4"><div class="card wp-dashboard-card h-100 shadow-sm"><div class="card-body"><h2 class="h6 text-muted">%s</h2><p class="display-6 mb-0"><a class="text-decoration-none" href="%s">%s</a></p></div></div></div>',
+            esc_html($label),
+            esc_url(admin_url("admin.php?page=" . $slug)),
+            esc_html((string) $value),
+        );
+    }
     /**
      * Render a dashboard statistic card.
      *
