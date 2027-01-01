@@ -31,7 +31,7 @@ final class Sidebar {
             <div class="wp-sidebar wp-sidebar position-sticky">
                 <div class="wp-sidebar-brand">
                     <a href="<?php echo esc_url( admin_url( 'admin.php?page=wikipress' ) ); ?>">
-						<img class="wp-brand-icon d-flex align-items-center gap-2" src="<?php echo esc_url( Assets::get_image( 'logo/WikiPress-Logo.svg' ) ); ?>" alt="" />
+						<img class="wp-brand-icon d-flex align-items-center gap-2" src="<?php echo esc_url( Assets::get_image( 'logo/WikiPress-Logo-Full-Length.svg' ) ); ?>" alt="" />
 					</a>
                 </div>
                 <nav class="wp-sidebar-nav" aria-label="<?php esc_attr_e('WikiPress admin navigation', 'wikipress'); ?>">
