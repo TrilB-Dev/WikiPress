@@ -185,13 +185,13 @@ abstract class Manager {
      */
     protected function header(): void {
         echo '<div class="wrap wikipress-admin">'; ?>
-        <div class="wp--app-layout">
+        <div class="wp-app-layout">
             <?php Sidebar::render(); ?>
-            <div class="wp--app-content">
+            <div class="wp-app-content">
                 <?php Header::render(); ?>
-                <main class="wp--admin-main">
-                    <div class="container-fluid wp--shell px-lg-3 py-4">
-                        <section aria-labelledby="wp--page-title">
+                <main class="wp-admin-main">
+                    <div class="container-fluid wp-shell px-lg-3 py-4">
+                        <section aria-labelledby="wp-page-title">
                             <!--<div class="wp-page-heading d-flex flex-wrap align-items-end justify-content-between gap-1 mb-1">
                                 <h1 class="h1 mb-0" id="wp-page-title"></h1>
                             </div>-->
