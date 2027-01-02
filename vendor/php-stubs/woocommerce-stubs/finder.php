@@ -108,6 +108,28 @@ return \StubsGenerator\Finder::create()
             ->depth('< 1')
             ->path('RestApiControllerBase.php')
     )
+    ->append(
+        \StubsGenerator\Finder::create()
+            ->in(['source/woocommerce/src/Internal/RestApi'])
+            ->files()
+            ->depth('< 1')
+            ->path('OrderLineItemValidationTrait.php')
+    )
+    ->append(
+        \StubsGenerator\Finder::create()
+            ->in(['source/woocommerce/src/Internal/RestApi'])
+            ->files()
+            ->depth('< 1')
+            ->path('ProductImageUploadCleanupTrait.php')
+    )
+    // ActionableAbility extends this internal class
+    ->append(
+        \StubsGenerator\Finder::create()
+            ->in(['source/woocommerce/src/Internal/Abilities'])
+            ->files()
+            ->depth('< 1')
+            ->path('Ability.php')
+    )
 /*
     ->append(
         \StubsGenerator\Finder::create()
