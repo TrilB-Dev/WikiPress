@@ -330,7 +330,12 @@ class Folders extends WikiManager {
             '<span>' . esc_html( $folder->name ) . '</span>' .
             '</div>';
         $row['slug'] = esc_html( $folder->slug );
-        $row['parent'] = absint( $folder->parent );
+        $parent = $folder->parent > 0
+            ? get_term( absint( $folder->parent ), 'wp_wiki_folder' )
+            : null;
+        $row['parent_name'] = $parent instanceof \WP_Term
+            ? $parent->name
+            : __( 'No parent', 'wikipress' );
         $row['count'] = absint( $folder->count );
         $row['actions'] =
             '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Folder actions', 'wikipress' ) . '">' .
